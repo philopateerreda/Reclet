@@ -1,344 +1,316 @@
-# Letterboxd-Movie-Recommendations
+<div align="center">
 
-Generate AI-powered movie recommendations, discover insightful profile
-statistics, pick movies from your watchlist, and see your film compatibility
-with friends, all using just your Letterboxd username.
+<br />
 
-[recommendations.victorverma.com](https://recommendations.victorverma.com/)
+<img src="frontend/public/reclet-logo.png" alt="Reclet Logo" width="112" height="112" />
 
-## Update - January 22, 2026
+<h1>Reclet</h1>
 
-Unfortunately, this website has been shut down indefinitely. In December 2025,
-Letterboxd updated their terms of service and prohibited any automated data
-collection from their website (section 6.11). Previously, they had no specific
-policy, so I was able to leverage the gray area to gather movie data and user
-ratings with plausible deniability. Under this new provision, however,
-Letterboxd would be empowered to take legal action against my site if it
-remained operational. As a film fan, I love Letterboxd, and I totally understand
-and respect their decision to protect their content.
+<p><strong>AI-Powered Letterboxd Film Curator, Profile Analytics &amp; Taste Compatibility Engine</strong></p>
 
-## Table of Contents
+<p>
+  <a href="https://github.com/philopateerreda/Reclet/releases"><img src="https://img.shields.io/badge/Version-v2.0.0-E05A47?style=for-the-badge&labelColor=1C1917" alt="Version v2.0.0" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-E6B35A?style=for-the-badge&labelColor=1C1917" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Offline_Mode-Zero_Scraping-5BC489?style=for-the-badge&labelColor=1C1917" alt="Offline Mode Zero Scraping" />
+  <img src="https://img.shields.io/badge/Catalog-136K%2B_Titles_(2026)-ABA093?style=for-the-badge&labelColor=1C1917" alt="136K+ Titles" />
+</p>
 
-- [Sitemap](#sitemap)
-- [Technologies](#technologies)
-- [Core Features](#core-features)
-    - [Recommendations](#recommendations)
-        - [Architecture](#architecture)
-        - [Movie Data Collection](#movie-data-collection)
-        - [User Rating Collection](#user-rating-collection)
-        - [Personalized Recommendation Model](#personalized-recommendation-model)
-        - [Recommendation Filters](#recommendation-filters)
-        - [Multi-User Recommendations](#multi-user-recommendations)
-        - [Predictions](#predictions)
-    - [Statistics](#statistics)
-        - [Basic Statistics](#basic-statistics)
-        - [Genre Statistics](#genre-statistics)
-        - [Era Averages](#era-averages)
-        - [User Rating Distribution](#user-rating-distribution)
-    - [Watchlist Picker](#watchlist-picker)
-        - [Multi-User Watchlist Picks](#multi-user-watchlist-picks)
-    - [Profile Compatibility](#profile-compatibility)
-        - [Film Compatibility Score](#film-compatibility-score)
-        - [Genre Compatibility Score](#genre-compatibility-score)
-        - [Era Compatibility Score](#era-compatibility-score)
-        - [Shared Favorites](#shared-favorites)
-        - [Polarizing Watches](#polarizing-watches)
-- [Inspiration](#inspiration)
-- [Limitations](#limitations)
+<p>
+  <img src="https://img.shields.io/badge/React_18-1C1917?style=flat-square&logo=react&logoColor=61DAFB" alt="React 18" />
+  <img src="https://img.shields.io/badge/TypeScript-1C1917?style=flat-square&logo=typescript&logoColor=3178C6" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-1C1917?style=flat-square&logo=tailwindcss&logoColor=06B6D4" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Flask-1C1917?style=flat-square&logo=flask&logoColor=F3EDE4" alt="Flask" />
+  <img src="https://img.shields.io/badge/scikit--learn-1C1917?style=flat-square&logo=scikitlearn&logoColor=F7931E" alt="scikit-learn" />
+  <img src="https://img.shields.io/badge/Python-1C1917?style=flat-square&logo=python&logoColor=E6B35A" alt="Python" />
+</p>
 
-## Sitemap
+<p>
+  <a href="#-whats-new-in-v200">What's New</a> •
+  <a href="#-core-features">Features</a> •
+  <a href="#-system-architecture">Architecture</a> •
+  <a href="#-ml--offline-pipeline">ML Pipeline</a> •
+  <a href="#-compatibility-engine">Compatibility</a> •
+  <a href="#-quick-start">Quick Start</a> •
+  <a href="#-credits--maintainer">Credits</a>
+</p>
 
+</div>
+
+---
+
+> **Why Reclet v2.0.0?**
+> After Letterboxd prohibited automated profile scraping in December 2025, traditional live-scraping recommenders stopped working. **Reclet v2.0.0** revives and reimagines the experience with a **zero-scraping offline engine**, one-click **Load Reel (`.zip`)** profile imports, an expanded **2025–2026 catalog of 136,631 films, TV shows, and short films**, and a warm **35mm dark cinema UI**.
+
+---
+
+## ✨ What's New in v2.0.0
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎞️ Load Reel — Offline Zero-Scraping Mode</h3>
+      <p>Upload your official Letterboxd export (<code>.zip</code>) directly via the <strong>Load Reel</strong> button beside <strong>Curate Films</strong>. Reclet validates and unpacks your archive safely, matches ratings against the local catalog, turns green (<strong>Reel Loaded</strong>), and lets you fine-tune every filter before curating — no live scraping or external database required.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎬 Expanded 2025–2026 Catalog (136,631 Titles)</h3>
+      <p>Ships with a lightweight local CSV catalog covering <strong>110,383 feature films</strong>, <strong>26,248 TV shows</strong>, and verified <strong>short films</strong> (677 short movies &amp; 10,998 short series under 40 min) with releases through 2026 — and <strong>zero poster downloads</strong> to stay fast and bandwidth-friendly.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🕯️ 35mm Cinema UI &amp; Persistent Workspace</h3>
+      <p>Complete visual overhaul in a warm darkroom palette (<code>#141210</code> obsidian, <code>#E05A47</code> cinema coral, <code>#E6B35A</code> projection gold) with redesigned movie cards, runtime &amp; TV badges, charts, and <strong>persistent React Context state</strong> so switching to Stats, Watchlist, Match, or FAQ never erases your loaded reel or recommendations.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>⚡ Instant Local Caching &amp; Modular Cloud Support</h3>
+      <p>Sub-second catalog slicing with in-memory caching and automatic cache invalidation whenever a new <code>.zip</code> reel is uploaded. Runs completely locally out of the box, while still supporting optional <strong>Supabase</strong>, <strong>Upstash Redis</strong>, and <strong>OpenAI GPT-5 Nano</strong> natural-language filters.</p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 🧭 Core Features
+
+| Module | Route | What It Does |
+| :--- | :---: | :--- |
+| **Curate (Recommendations)** | `/` | Trains a personalized **Random Forest** content-based model on your ratings to rank top 96 unseen films & shows. Supports solo & multi-user group overlap, manual filters, natural-language filters, grid/carousel views, shareable cards, and Letterboxd-compatible CSV export. |
+| **Load Reel (`.zip` Import)** | `/` | Click **Load Reel** to import your Letterboxd data archive locally (up to 25 MB, zip-slip protected). Matches rated films, watched films, and watchlist with `±1 year` release-year tolerance. |
+| **Rating Predictions** | `/` | Paste specific Letterboxd film URLs to predict what star rating you would give each title using your trained preference model. |
+| **Profile Statistics** | `/statistics` | Computes mean & standard deviation for User Rating, Letterboxd Rating, Rating Differential, and Rating Count; assigns your **Movie Rating Style** & **Obscurity Rating** percentiles; charts per-genre averages, era averages (Silent → Modern), and rating distributions. |
+| **Watchlist Picker** | `/watchlist` | Picks 12 titles from one or multiple watchlists — either **Random** or **AI-Ranked** by predicted enjoyment, with optional multi-user **Overlap** (intersection) or **Union** mode. |
+| **Taste Compatibility** | `/compatibility` | Compares two Letterboxd profiles across **Film**, **Genre**, and **Era** scores (0–100), surfacing **Shared Favorites** (both ≥ 4.5★) and **Polarizing Watches** (≥ 2.0★ gap). |
+| **FAQ, Metrics & Notes** | `/faq` · `/metrics` · `/release-notes` | Interactive methodology guide, application analytics, and full version history from `v1.0.2` through `v2.0.0`. |
+
+---
+
+## 🏗️ System Architecture
+
+Reclet separates the **React 18 + TypeScript** curatorial frontend from the **Flask async REST API**, defaulting to a self-contained offline data layer (`136,631` titles + local user archives) while keeping cloud integrations optional.
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/architecture-light.svg" />
+    <img alt="Reclet System Architecture Diagram" src="docs/diagrams/architecture-dark.svg" width="100%" />
+  </picture>
+</div>
+
+<br />
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, Material UI (MUI), Recharts, Framer Motion, React Router v6 |
+| **Backend** | Python, Flask (async), Werkzeug, Flask-CORS, Pydantic |
+| **ML & Geometry** | `scikit-learn` (Random Forest, Ridge Regression), `pandas`, `numpy`, `Shapely` |
+| **Offline Data & Cache** | Bundled 2025–2026 CSV catalog (`backend/data/local/movie_data.csv`), local `.zip` extractor, built-in In-Memory TTL cache |
+| **Optional Cloud** | Supabase (PostgreSQL), Upstash Redis, OpenAI GPT-5 Nano (natural-language filter inference) |
+
+---
+
+## 🧠 ML & Offline Pipeline
+
+Unlike collaborative filtering (which relies on other users' taste overlap), Reclet uses **content-based filtering**: a fresh **Random Forest regressor** is trained per user exclusively on their own rating history and film metadata.
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/ml-pipeline-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/ml-pipeline-light.svg" />
+    <img alt="Reclet Load Reel and Personalized ML Pipeline" src="docs/diagrams/ml-pipeline-dark.svg" width="100%" />
+  </picture>
+</div>
+
+<details>
+<summary><strong>📊 Inspect the 25 Training Features &amp; Local Catalog Breakdown</strong></summary>
+
+<br />
+
+**Target Variable:** `user_rating` (`float`, 0.5 – 5.0 stars)
+
+**25 Metadata Training Features:**
+- **Continuous / Encoded (6):** `release_year`, `runtime`, `genres` (bitmask), `country_of_origin`, `letterboxd_rating`, `letterboxd_rating_count`
+- **Genre Indicators (19):** `is_action`, `is_adventure`, `is_animation`, `is_comedy`, `is_crime`, `is_documentary`, `is_drama`, `is_family`, `is_fantasy`, `is_history`, `is_horror`, `is_music`, `is_mystery`, `is_romance`, `is_science_fiction`, `is_tv_movie`, `is_thriller`, `is_war`, `is_western`
+- **Format Indicator (1):** `is_movie` (`1` = feature/short film, `0` = TV show/series)
+
+**Local Catalog Summary (`backend/data/local/movie_data.csv`):**
+
+| Metric | Count |
+| :--- | ---: |
+| Total Catalog Titles | **136,631** |
+| Feature & Short Movies | **110,383** |
+| TV Shows & Miniseries | **26,248** |
+| Verified Short Films (`< 40 min`) | **677** |
+| Short-Form TV Series (`< 40 min`) | **10,998** |
+| Release Year Coverage | **Up to 2026** |
+| Bundled Poster Image Downloads | **0 (Lightweight Metadata Only)** |
+
+</details>
+
+---
+
+## 🤝 Compatibility Engine
+
+When comparing two profiles, Reclet quantifies taste alignment across three independent mathematical dimensions — each normalized to a clean **`0–100`** scale:
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/compatibility-flow-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/compatibility-flow-light.svg" />
+    <img alt="Reclet Compatibility Scoring Engine Diagram" src="docs/diagrams/compatibility-flow-dark.svg" width="100%" />
+  </picture>
+</div>
+
+- **Film Compatibility (`0–100`)** — Fits a **Ridge Regression** model per user to extract normalized preference vectors, computes their **cosine similarity** in `[-1, 1]`, and rescales to `[0, 100]`.
+- **Genre Compatibility (`0–100`)** — Plots each user's per-genre average ratings as a radar polygon in Cartesian space (`Shapely`) and calculates **Intersection over Union (IoU)** area.
+- **Era Compatibility (`0–100`)** — Compares decade-level rating averages (1880–2026) via normalized **L1 (Manhattan) distance**, inverted to `100 × (1 - d)`.
+
+---
+
+## 🚀 Quick Start
+
+Reclet runs **100% locally in offline mode** — no Supabase, Redis, or OpenAI API keys required.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/philopateerreda/Reclet.git
+cd Reclet
 ```
-root
-|_ Recommendations
-|_ Statistics
-|_ Watchlist Picker
-|_ Compatibility
-|_ FAQ
-|_ Metrics
-|_ Release Notes
+
+### 2. Start the Flask Backend (`:3000`)
+
+**Windows (PowerShell):**
+```powershell
+cd backend
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Set-Content -Path .env -Value "LOCAL_MODE=true"
+python main.py
 ```
 
-## Technologies
+**macOS / Linux:**
+```bash
+cd backend
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+echo "LOCAL_MODE=true" > .env
+python main.py
+```
 
-- Frontend:
-    - `React`, `TypeScript`, `Tailwind CSS`.
-- Backend:
-    - `Flask`, `Python`, `Supabase` (postgreSQL), `Redis`, `MongoDB`.
-- Infrastructure:
-    - `Vercel` (frontend), `Amazon Lightsail` (backend).
-- Tools:
-    - `GitHub Actions`.
+### 3. Start the React Frontend (`:5173`)
 
-## Core Features
+Open a second terminal:
 
-### Recommendations
+```bash
+cd frontend
+npm install
+echo "VITE_BACKEND_URL=http://127.0.0.1:3000" > .env
+npm run dev
+```
 
-The user inputs their Letterboxd username and the website generates movie
-recommendations based on their Letterboxd profile.
+Open **[http://localhost:5173](http://localhost:5173)** in your browser.
 
-#### Architecture
+### 4. Load Your Letterboxd Reel (No Scraping Needed)
 
-The underlying principle is `content-based filtering`, which infers a rating
-based on the characteristics of the movie. An alternative approach is
-`collaborative filtering`, which infers a rating based on rating patterns across
-users without explicit movie characteristics. The former was selected over the
-latter so that a user's recommendations are only based upon their own Letterboxd
-profile. The architecture might someday be changed to the `two-tower`
-recommender system, which is a combination of the previous two.
+1. On Letterboxd, go to **Settings → Data → Export Your Data** to download your `.zip` archive.
+2. In Reclet, click **Load Reel** next to **Curate Films** and select your `.zip` file.
+3. Once the button turns green (**Reel Loaded**), fine-tune your filters (genres, release years, runtime, short films/TV, popularity, watchlist) and click **Curate Films**.
 
-#### Movie Data Collection
+<details>
+<summary><strong>🔧 Optional Environment Variables, Tests &amp; API Reference</strong></summary>
 
-The URLs for the Letterboxd pages of 100,000+ movies are stored in the database.
-To reduce client latency, the data from these movies is asychronously scraped
-once per month through a scheduled GitHub Action.
+<br />
 
-The following features are stored as a table in the database:
+**Optional `backend/.env` Variables:**
+```env
+LOCAL_MODE=true               # Default offline CSV + Load Reel mode
+OPENAI_API_KEY=               # Optional: enables Natural Language Filter mode (GPT-5 Nano)
+SUPABASE_URL=                 # Optional: cloud PostgreSQL catalog/logs
+SUPABASE_KEY=                 # Optional: cloud Supabase key
+SUPABASE_HOST=                # Optional: cloud Supabase host
+UPSTASH_REDIS_REST_URL=       # Optional: distributed Redis cache
+UPSTASH_REDIS_REST_TOKEN=     # Optional: distributed Redis token
+```
 
-- `movie_id`,
-- `url`,
-- `title`,
-- `release_year`,
-- `runtime`,
-- `genres`,
-- `country_of_origin`,
-- `content_type`,
-- `letterboxd_rating`,
-- `letterboxd_rating_count`,
-- `poster`.
+**Run Offline Backend Test Suite:**
+```bash
+cd backend
+pytest test/test_local_mode.py
+```
 
-The movie data is stored in LRU cache on the `Flask` server to improve
-end-to-end latency.
+**Primary API Endpoints (`backend/main.py`):**
+| Method | Endpoint | Purpose |
+| :---: | :--- | :--- |
+| `POST` | `/api/upload-letterboxd-zip` | Validate & extract uploaded Letterboxd `.zip` archive into `local_users/` |
+| `POST` | `/api/get-recommendations` | Generate top 96 filtered recommendations (solo or multi-user) |
+| `POST` | `/api/get-natural-language-recommendations` | Parse natural-language prompt into filters and curate films |
+| `POST` | `/api/get-prediction-recommendations` | Predict personalized ratings for specific Letterboxd film URLs |
+| `POST` | `/api/get-statistics` | Compute profile stats, genre/era breakdowns, histograms & percentiles |
+| `POST` | `/api/get-watchlist-picks` | Pick 12 random or AI-ranked titles from solo/group watchlists |
+| `POST` | `/api/get-compatibility` | Calculate Film, Genre & Era compatibility between two users |
+| `GET` | `/api/get-release-notes` · `/api/get-frequently-asked-questions` | Fetch version history & FAQ data |
 
-#### User Rating Collection
+</details>
 
-When the user inputs their username, their Letterboxd ratings are scraped from
-their profile. The following features are aggregated:
+---
 
-- `movie_id`,
-- `user_rating`,
-- `liked`,
-- `url`,
-- `username`.
+## 📁 Project Structure
 
-Currently, the `liked` feature is not in use. While processing a request, the
-scraped user ratings are merged with the movie data on the key `(movie_id, url)`
-to generate personalized recommendations. The merged data for a user is cached
-in `Redis` for an hour at a time, reducing the latency of subsequent requests by
-up to 10x. The Letterboxd URLs of the movies scraped from the user's profile are
-also upserted into the existing movie url table. This allows for organic growth
-in the number of movies whose data is scraped each week.
+```text
+Reclet/
+├── backend/
+│   ├── data/
+│   │   ├── local/
+│   │   │   ├── movie_data.csv            # 136,631-title 2025–2026 offline catalog
+│   │   │   └── user_statistics.csv       # Baseline percentile stats
+│   │   ├── faq.json                      # FAQ content
+│   │   └── release_notes.json            # Full changelog (v1.0.2 – v2.0.0)
+│   ├── data_processing/
+│   │   ├── local_data.py                 # Offline CSV loader & safe .zip archive extractor
+│   │   ├── database.py                   # Dual offline/cloud data access & caching
+│   │   ├── compatibility.py              # Ridge, Shapely Polygon IoU & L1 Era scoring
+│   │   ├── calculate_user_statistics.py  # Profile analytics & percentile calculations
+│   │   └── watchlist_picks.py            # Solo & group watchlist picker
+│   ├── model/
+│   │   ├── recommender.py                # Per-user Random Forest recommender & merger
+│   │   └── inference/                    # Natural-language filter parser
+│   ├── test/test_local_mode.py           # Offline mode & .zip upload pytest suite
+│   └── main.py                           # Flask async API entry point
+├── frontend/
+│   ├── public/reclet-logo.png            # Reclet app icon & favicon
+│   └── src/
+│       ├── contexts/                     # Persisted Recommendation, Filter & CardView contexts
+│       ├── components/                   # Curate workbench, Load Reel button, cards & charts
+│       ├── pages/                        # Home, Statistics, Watchlist, Compatibility, FAQ, Notes
+│       └── theme.ts                      # 35mm dark cinema MUI theme tokens
+├── docs/
+│   └── diagrams/                         # Pele-rendered dark & light architecture SVGs
+└── LICENSE                               # MIT License
+```
 
-Once per month, the latest Letterboxd ratings of all users are scraped and
-stored in the database (excluding the `url` feature), totaling over 1 million
-ratings. This is used to train the general recommendation model.
+---
 
-#### Personalized Recommendation Model
+## 🙏 Credits & Maintainer
 
-When a user inputs their username, the stored movie data is read from the
-database. This is merged with the user ratings on the key `(movie_id, url)` to
-create the data used to train the machine learning model.
+### Reclet v2.0.0 — Maintained by **Philopateer Reda**
 
-The training features are
+<p>
+  <a href="https://github.com/philopateerreda"><img src="https://img.shields.io/badge/GitHub-philopateerreda-1C1917?style=for-the-badge&logo=github&logoColor=F3EDE4" alt="GitHub" /></a>
+  <a href="https://www.linkedin.com/in/philopateer-reda-054881202/"><img src="https://img.shields.io/badge/LinkedIn-Philopateer_Reda-1C1917?style=for-the-badge&logo=linkedin&logoColor=E6B35A" alt="LinkedIn" /></a>
+  <a href="https://letterboxd.com/philopateerR/"><img src="https://img.shields.io/badge/Letterboxd-philopateerR-1C1917?style=for-the-badge&logo=letterboxd&logoColor=5BC489" alt="Letterboxd" /></a>
+  <a href="https://www.facebook.com/filopateer.reda"><img src="https://img.shields.io/badge/Facebook-Philopateer_Reda-1C1917?style=for-the-badge&logo=facebook&logoColor=E05A47" alt="Facebook" /></a>
+  <a href="mailto:philopateerredak@gmail.com"><img src="https://img.shields.io/badge/Email-philopateerredak%40gmail.com-1C1917?style=for-the-badge&logo=gmail&logoColor=E05A47" alt="Email" /></a>
+</p>
 
-- `release_year (int)`,
-- `runtime (int)`,
-- `genres (int)`,
-- `country_of_origin (int)`,
-- `letterboxd_rating (float)`,
-- `letterboxd_rating_count (int)`,
-- `is_action (int)`,
-- `is_adventure (int)`,
-- `is_animation (int)`,
-- `is_comedy (int)`,
-- `is_crime (int)`,
-- `is_documentary (int)`,
-- `is_drama (int)`,
-- `is_family (int)`,
-- `is_fantasy (int)`,
-- `is_history (int)`,
-- `is_horror (int)`,
-- `is_music (int)`,
-- `is_mystery (int)`,
-- `is_romance (int)`,
-- `is_science_fiction (int)`,
-- `is_tv_movie (int)`,
-- `is_thriller (int)`,
-- `is_war (int)`,
-- `is_western (int)`,
-- `is_movie (int)`.
+### Original Project Heritage
 
-The target feature is `user_rating (float)`.
+Reclet v2.0.0 builds upon the foundational work (`v1.0.2 – v1.5.3`) originally created by **Victor Verma** in **[Letterboxd-Movie-Recommendations](https://github.com/victorverma3/Letterboxd-Movie-Recommendations)**, which itself was inspired by Sam Learner's collaborative-filtering Letterboxd recommender.
 
-A new random forest model is trained each time the user inputs their username.
-This introduces additional variability across users, but allows for the model
-predictions to be based solely upon the current user's rating habits.
+---
 
-#### Recommendation Filters
-
-There are two ways that the user can filter the characteristics of the generated
-movie recommendations. By default, the user can manually configure the filters,
-which allows for the most granular control over the results. Another option is
-for the user to describe what they want to watch using natural language, which
-is then processed using OpenAI's GPT-5 Nano to produce filters that match the
-user's description.
-
-#### Multi-User Recommendations
-
-Since people often watch movies in a group setting, functionality was added to
-support multi-user recommendations. When multiple usernames are input,
-recommendations are initially generated for each user following the normal
-procedure. Next, the recommendations are filtered to only keep movies that are
-recommended for all users. Then, each user's predicted ratings are averaged for
-each of the overlapping recommendations. Finally, the recommendations are
-resorted based on the average predicted rating and output to the users.
-
-#### Predictions
-
-When the prediction option is selected, the user can input specific Letterboxd
-URLs alongside their username. These are fed into the personalized
-recommendation model, and the user is able to see the predicted rating for any
-movie they choose (as long as the movie data exists in the database). Since the
-movie data is updated monthly, the predicted ratings for the latest movies may
-not be immediately available.
-
-### Statistics
-
-The user inputs their Letterboxd username and the website calculates statistics
-based on their Letterboxd profile.
-
-#### Basic Statistics
-
-There are four basic statistics:
-
-- `User Rating`: the rating the user gives to a movie on Letterboxd,
-- `Letterboxd Rating`: the Letterboxd community rating of a movie the user has
-  rated,
-- `Rating Differential`: the difference between the user's rating and the
-  Letterboxd community rating of a movie,
-- `Letterboxd Rating Count`: the number of Letterboxd community ratings for a
-  movie the user has rated.
-
-The user can see the average and standard deviation of each basic statistic
-based on their profile, as well as the percentiles of their statistics relative
-to other website users. The `Movie Rating Style` is established based on the
-user's percentile for the `Rating Differential`, and the `Obscurity Rating` is
-determined based on their percentile for the `Letterboxd Rating Count`.
-
-#### Genre Statistics
-
-For each genre, the user can see both their average `User Rating` and their
-average `Rating Differential`. The former lets the user learn which genres they
-rate highest and lowest, and the latter lets the user discover which genres they
-love or hate the most relative to the Letterboxd community as a whole.
-
-#### Era Averages
-
-Users can see their average `User Rating` for each of four eras, grouped by
-release year: silent (1880-1925), sound (1925-1965), color (1965-2000), and
-modern (2000-present).
-
-#### User Rating Distribution
-
-First, the user's ratings are scraped from their profile and used to create a
-histogram portraying the distribution. Then, a line chart visualizing the
-density of Letterboxd ratings for the same movies is overlayed, allowing the
-user to visualize their movie rating patterns within the context of the
-Letterboxd community.
-
-### Watchlist Picker
-
-The user inputs their Letterboxd username and the website picks movies from
-their Letterboxd watchlist. If the `random` option is chosen, then the picks are
-made at random. If the `recommendations` option is selected, then the watchlist
-picks are presented in order by which movie is predicted to be rated the
-highest, using the same model as the movie recommendations.
-
-#### Multi-User Watchlist Picks
-
-Since people often watch movies in a group setting, functionality was also added
-to support multi-user watchlist picks. If the `overlap` option is toggled, then
-the watchlist pool is the intersection of all user watchlists. If the `overlap`
-option is not selected, then the watchlist pool is the union of all user
-watchlists. For the `random` option, the picks are still made at random from the
-watchlist pool. For the `recommendations` option, when multiple usernames are
-input, recommendations are initially generated for each user following the
-normal procedure. Next, the recommendations are filtered to only keep movies
-that are recommended for all users. Then, each user's predicted ratings are
-averaged for each of the overlapping recommendations. Finally, the
-recommendations are resorted based on the average predicted rating and output to
-the users.
-
-### Profile Compatibility
-
-The user inputs two Letterboxd usernames and the website determines the
-compatibility of the two Letterboxd profiles. Profiles with more ratings are
-expected to be compared more accurately.
-
-#### Film Compatibility Score
-
-First, each user's Letterboxd ratings are scraped from their profile. Next, a
-ridge regression model is trained on each set of ratings, and a "preference
-vector" is learned for each user. Essentially, a user's preference vector is a
-numerical value describing the contribution of each movie characteristic to the
-user's rating of a movie. Both preference vectors are normalized, and the cosine
-similarity of the two vectors is calculated. The output is scaled from the range
-[-1, 1] to [0, 100]. A score of 0 indicates maximum incompatibility between the
-two users, while a score of 100 signifies perfect compatibility.
-
-#### Genre Compatibility Score
-
-First, each user's average rating for each genre is calculated. Next, the set of
-average ratings for each user is converted into a polygon on the Cartesian
-plane. Finally, the intersection area of both polygons is divided by the union
-area of both polygons to obtain the overlap ratio, which naturally has the range
-[0, 100]. A score of 0 indicates maximum incompatibility between the two users,
-while a score of 100 signifies perfect compatibility.
-
-#### Era Compatibility Score
-
-First, each user's average rating for each decade from 1880 to present is
-calculated. Next, the L1 (Manhattan) distance between the two sets of average
-ratings is measured and normalized within the range [0, 1]. Finally, the
-normalized L1 distance is subtracted from 1 and multiplied by 100 to scale the
-range to [0, 100]. A score of 0 indicates maximum incompatibility between the
-two users, while a score of 100 signifies perfect compatibility.
-
-#### Shared Favorites
-
-The movies that both users rated 4.5 or higher on Letterboxd are displayed.
-
-#### Polarizing Watches
-
-The movies that whose difference in Letterboxd rating between both users was at
-least 2 stars (up to a maximum of 12 movies).
-
-## Inspiration
-
-I have enjoyed watching movies since I was a kid, and I love using the
-Letterboxd app to log movies and compare ratings with my friends. Unfortunately,
-the app has no built-in recommendation feature, a glaring omission for people
-trying to figure out what they should watch next. A couple of years ago, I came
-across Sam Learner's Letterboxd recommendation model, and I owe him a lot of
-credit for inspiring me to undertake this project. His model is really well made
-and uses collaborative-filtering and singular-value decomposition. One
-limitation, however, is that the collaborative filtering approach does not take
-the chracteristics of a movie (release year, runtime, genre, etc) into account,
-and only focuses on user rating similarities. I saw a niche market for a
-content-based filtering recommendation model based entirely on movie metadata,
-and as a mathematics and computer science major, I thought that it would be
-really cool to make one myself. The initial groundwork for the project started
-in 2023, and v1.0.0 of the website came online in April 2024.
-
-## Limitations
-
-The limitations of this project are mostly due to financial constraints.
-
-- I am using the `Supabase` free tier, which only allows for 500 MB of storage
-  and 5 GB of egress per month. Therefore, I have to be extremely efficient with
-  what data I choose to store, as well as how often I choose to retrieve it.
-  Besides improving latency, `Redis` also helped in reducing my database egress.
-- I am paying $7 per month to deploy my backend server on `Amazon Lightsail`,
-  which has one instance with a limit of 1 GB RAM and 2 vCPUs. Large volumes of
-  concurrent server traffic occasionally cause my server to exceed the memory
-  limit and crash.
+<div align="center">
+  <sub>Licensed under the <a href="LICENSE">MIT License</a> · Copyright © 2026 Victor Verma &amp; Philopateer Reda</sub><br />
+  <sub>Architecture &amp; pipeline diagrams rendered to standalone dark/light SVGs using <a href="https://github.com/obsidianmd/pele">Pele</a></sub>
+</div>
