@@ -95,6 +95,7 @@ const Picks = () => {
     const { register, handleSubmit, watch } = form;
 
     const watchUserList = watch("userList");
+    const hasInput = watchUserList.trim() !== "";
 
     const getPicks = async (data: getPicksProps) => {
         const currentQuery = {
@@ -116,12 +117,10 @@ const Picks = () => {
             data: null,
         }));
         try {
-            // console.log(currentQuery);
             const response = await axios.post(
                 `${backend}/api/get-watchlist-picks`,
                 { currentQuery },
             );
-            // console.log(response.data.data);
             setPickState((prev) => ({
                 ...prev,
                 data: response.data.data,
@@ -168,148 +167,186 @@ const Picks = () => {
     };
 
     return (
-        <div className="lg:w-[700px] mx-auto">
-            <div className="w-fit mx-auto mt-8 flex flex-wrap space-x-4">
+        <div className="w-full flex flex-col gap-8">
+            {/* Mode Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
-                    className={`w-40 mx-auto p-2 rounded-md hover:shadow-md ${
+                    type="button"
+                    onClick={() =>
+                        setPickState({ type: "random", data: null })
+                    }
+                    className={`text-left p-4 rounded-xl border transition-all duration-150 cursor-pointer flex flex-col gap-1 ${
                         pickState.type === "random"
-                            ? "shadow-md bg-palette-lightbrown"
-                            : "bg-gray-200"
+                            ? "bg-[#1F1B18] border-[#E05A47] text-[#F3EDE4]"
+                            : "bg-[#1A1715] border-[#2C2722] text-[#ABA093] hover:border-[#463F38]"
                     }`}
-                    onClick={() => {
-                        setPickState({ type: "random", data: null });
-                    }}
                 >
-                    Random Movies
+                    <span
+                        className={`text-[10px] font-mono-num uppercase tracking-[0.14em] ${
+                            pickState.type === "random"
+                                ? "text-[#E05A47]"
+                                : "text-[#786E64]"
+                        }`}
+                    >
+                        01 · Roulette
+                    </span>
+                    <span className="font-editorial text-xl">
+                        Surprise Me (Random)
+                    </span>
+                    <span className="text-xs text-[#786E64]">
+                        Shuffle your watchlist and pick a film at random
+                    </span>
                 </button>
+
                 <button
-                    className={`w-40 mx-auto p-2 rounded-md hover:shadow-md ${
+                    type="button"
+                    onClick={() =>
+                        setPickState({ type: "recommendation", data: null })
+                    }
+                    className={`text-left p-4 rounded-xl border transition-all duration-150 cursor-pointer flex flex-col gap-1 ${
                         pickState.type === "recommendation"
-                            ? "shadow-md bg-palette-lightbrown"
-                            : "bg-gray-200"
+                            ? "bg-[#1F1B18] border-[#E05A47] text-[#F3EDE4]"
+                            : "bg-[#1A1715] border-[#2C2722] text-[#ABA093] hover:border-[#463F38]"
                     }`}
-                    onClick={() => {
-                        setPickState({ type: "recommendation", data: null });
-                    }}
                 >
-                    Recommendations
+                    <span
+                        className={`text-[10px] font-mono-num uppercase tracking-[0.14em] ${
+                            pickState.type === "recommendation"
+                                ? "text-[#E05A47]"
+                                : "text-[#786E64]"
+                        }`}
+                    >
+                        02 · Ranked
+                    </span>
+                    <span className="font-editorial text-xl">
+                        Ranked for Your Taste
+                    </span>
+                    <span className="text-xs text-[#786E64]">
+                        Score your watchlist by predicted enjoyment
+                    </span>
                 </button>
             </div>
-            <PickInstructions pickType={pickState.type} />
 
-            {!gettingPicks && (
+            {/* Command Workbench */}
+            <div className="p-6 sm:p-8 rounded-2xl bg-[#1C1917] border border-[#302B26] flex flex-col gap-5">
                 <form
-                    className="w-fit mx-auto mt-8 flex flex-col space-y-4"
+                    className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
                     onSubmit={handleSubmit(onSubmit, onError)}
                     noValidate
                 >
-                    <label
-                        className="text-center text-xl text-palette-darkbrown"
-                        htmlFor="username"
-                    >
-                        Enter Letterboxd Username(s)
-                    </label>
-                    <div className="form-control flex flex-col align-center">
+                    <div className="relative grow">
+                        <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-mono-num text-[#786E64]">
+                            @
+                        </span>
                         <input
-                            disabled={true}
-                            className="w-64 sm:w-96 mx-auto p-1 text-center rounded-md bg-gray-200"
+                            id="username"
+                            className="w-full pl-8 pr-4 py-3 text-sm rounded-xl bg-[#25211E] border border-[#36302B] text-[#F3EDE4] placeholder:text-[#786E64] focus:outline-none focus:border-[#E05A47] transition-colors"
                             type="text"
-                            placeholder="Separate by comma"
+                            placeholder="Letterboxd username(s) — comma-separated for shared watchlists"
                             {...register("userList")}
                         />
                     </div>
-                    {watchUserList.includes(",") && (
-                        <div className="mx-auto">
-                            <CustomCheckbox
-                                label="Only consider overlap"
-                                labelPlacement="start"
-                                checked={overlap}
-                                setChecked={setOverlap}
-                            />
-                        </div>
-                    )}
-
-                    {watchUserList.trim() !== "" && !gettingPicks && (
-                        <button className="block mx-auto p-2 rounded-md hover:shadow-md bg-gray-200 hover:bg-palette-lightbrown">
-                            Get Watchlist Picks
-                        </button>
-                    )}
+                    <button
+                        type="submit"
+                        disabled={!hasInput || gettingPicks}
+                        className={`px-7 py-3 text-sm font-semibold rounded-xl transition-all shrink-0 ${
+                            hasInput && !gettingPicks
+                                ? "bg-[#E05A47] hover:bg-[#EB6F5D] text-[#F3EDE4] cursor-pointer"
+                                : "bg-[#282420] text-[#6B6259] border border-[#302B26] cursor-not-allowed"
+                        }`}
+                    >
+                        {gettingPicks
+                            ? "Pulling Reel..."
+                            : "Pick from Watchlist"}
+                    </button>
                 </form>
-            )}
 
-            {gettingPicks && (
-                <div className="w-fit mx-auto">
-                    <p className="w-fit mx-auto my-8 sm:text-xl text-palette-darkbrown">
-                        {watchUserList.split(",").length > 1
-                            ? "Picking from watchlists..."
-                            : "Picking from watchlist..."}
-                    </p>
-                    <LinearIndeterminate />
-                </div>
-            )}
+                {watchUserList.includes(",") && (
+                    <div className="px-4 py-2.5 rounded-lg bg-[#161412] border border-[#2C2722] flex items-center justify-between">
+                        <span className="text-xs text-[#ABA093]">
+                            Group watch detected — restrict to films present on
+                            every user&apos;s watchlist?
+                        </span>
+                        <CustomCheckbox
+                            label="Overlap only"
+                            labelPlacement="start"
+                            checked={overlap}
+                            setChecked={setOverlap}
+                        />
+                    </div>
+                )}
 
+                {gettingPicks && (
+                    <div className="flex flex-col gap-2 py-2">
+                        <p className="text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#E6B35A]">
+                            {watchUserList.split(",").length > 1
+                                ? "Cross-referencing watchlists..."
+                                : "Scanning watchlist..."}
+                        </p>
+                        <LinearIndeterminate />
+                    </div>
+                )}
+
+                <PickInstructions pickType={pickState.type} />
+            </div>
+
+            {/* Results Gallery */}
             {!gettingPicks && pickState.data?.length && (
-                <>
-                    {isScreenXl ? (
-                        <div
-                            className={`mt-4 rounded-lg ${
-                                cardViewState.view === "carousel" &&
-                                "shadow shadow-palette-darkbrown"
-                            }`}
-                        >
-                            <div
-                                className={`p-1 flex justify-between ${
-                                    cardViewState.view === "grid" &&
-                                    "border-t-2 border-x-2 border-gray-200"
-                                } rounded-t-lg bg-palette-lightbrown`}
-                            >
-                                <div className="flex gap-0.5">
-                                    <ExportLetterboxdCSV
-                                        data={pickState.data}
-                                        filename={`${
-                                            pickState.type === "random"
-                                                ? "letterboxd_watchlist_picks_random.csv"
-                                                : "letterboxd_watchlist_picks_recommendations.csv"
-                                        }`}
-                                    />
-                                    {pickState.type === "recommendation" && (
-                                        <ExportRecs
-                                            recommendations={pickState.data}
-                                            userList={watchUserList}
-                                            generatedDatetime={
-                                                generatedDatetime
-                                            }
-                                            filename="letterboxd_watchlist_picks_recommendations.png"
-                                            title="Letterboxd Watchlist Recommendations"
-                                        />
-                                    )}
-                                </div>
-                                <div className="flex gap-0.5">
-                                    <Tooltip title="Grid">
-                                        <ViewModuleIcon
-                                            className={`${
-                                                cardViewState.view === "grid"
-                                                    ? "text-palette-darkbrown"
-                                                    : "text-gray-200"
-                                            } hover:cursor-pointer`}
+                <section className="flex flex-col gap-4">
+                    <div className="px-4 py-3 rounded-xl bg-[#1C1917] border border-[#302B26] flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                            <h2 className="font-editorial text-xl text-[#F3EDE4]">
+                                Watchlist Selection
+                            </h2>
+                            <span className="px-2 py-0.5 rounded-md bg-[#25211E] border border-[#302B26] text-[11px] font-mono-num text-[#E6B35A]">
+                                {pickState.data.length} films
+                            </span>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <ExportLetterboxdCSV
+                                data={pickState.data}
+                                filename={`${
+                                    pickState.type === "random"
+                                        ? "letterboxd_watchlist_picks_random.csv"
+                                        : "letterboxd_watchlist_picks_recommendations.csv"
+                                }`}
+                            />
+                            {pickState.type === "recommendation" && (
+                                <ExportRecs
+                                    recommendations={pickState.data}
+                                    userList={watchUserList}
+                                    generatedDatetime={generatedDatetime}
+                                    filename="letterboxd_watchlist_picks_recommendations.png"
+                                    title="Letterboxd Watchlist Recommendations"
+                                />
+                            )}
+
+                            {isScreenXl && (
+                                <div className="ml-1 flex items-center gap-0.5 p-0.5 rounded-lg bg-[#141210] border border-[#302B26]">
+                                    <Tooltip title="Poster Wall">
+                                        <button
+                                            type="button"
                                             onClick={() =>
                                                 cardViewDispatch({
                                                     type: "setView",
-                                                    payload: {
-                                                        view: "grid",
-                                                    },
+                                                    payload: { view: "grid" },
                                                 })
                                             }
-                                        />
+                                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                                                cardViewState.view === "grid"
+                                                    ? "bg-[#2C2621] text-[#E05A47]"
+                                                    : "text-[#786E64] hover:text-[#F3EDE4]"
+                                            }`}
+                                        >
+                                            <ViewModuleIcon
+                                                sx={{ fontSize: 18 }}
+                                            />
+                                        </button>
                                     </Tooltip>
-                                    <Tooltip title="Carousel">
-                                        <ViewColumnIcon
-                                            className={`${
-                                                cardViewState.view ===
-                                                "carousel"
-                                                    ? "text-palette-darkbrown"
-                                                    : "text-gray-200"
-                                            } hover:cursor-pointer`}
+                                    <Tooltip title="Carousel Reel">
+                                        <button
+                                            type="button"
                                             onClick={() =>
                                                 cardViewDispatch({
                                                     type: "setView",
@@ -318,43 +355,29 @@ const Picks = () => {
                                                     },
                                                 })
                                             }
-                                        />
+                                            className={`p-1.5 rounded-md transition-colors cursor-pointer ${
+                                                cardViewState.view ===
+                                                "carousel"
+                                                    ? "bg-[#2C2621] text-[#E05A47]"
+                                                    : "text-[#786E64] hover:text-[#F3EDE4]"
+                                            }`}
+                                        >
+                                            <ViewColumnIcon
+                                                sx={{ fontSize: 18 }}
+                                            />
+                                        </button>
                                     </Tooltip>
                                 </div>
-                            </div>
-                            {cardViewState.view === "carousel" ? (
-                                <CarouselRecDisplay
-                                    recommendations={pickState.data}
-                                />
-                            ) : (
-                                <RecDisplay recommendations={pickState.data} />
                             )}
                         </div>
+                    </div>
+
+                    {isScreenXl && cardViewState.view === "carousel" ? (
+                        <CarouselRecDisplay recommendations={pickState.data} />
                     ) : (
-                        <div className="mt-4 rounded-lg">
-                            <div className="max-w-4/5 md:max-w-[700px] sm:w-full mx-auto p-1 flex justify-start gap-0.5 border-t-2 border-x-2 border-gray-200 rounded-t-lg bg-palette-lightbrown">
-                                <ExportLetterboxdCSV
-                                    data={pickState.data}
-                                    filename={`${
-                                        pickState.type === "random"
-                                            ? "letterboxd_watchlist_picks_random.csv"
-                                            : "letterboxd_watchlist_picks_recommendations.csv"
-                                    }`}
-                                />
-                                {pickState.type === "recommendation" && (
-                                    <ExportRecs
-                                        recommendations={pickState.data}
-                                        userList={watchUserList}
-                                        generatedDatetime={generatedDatetime}
-                                        filename="letterboxd_watchlist_picks_recommendations.png"
-                                        title="Letterboxd Watchlist Recommendations"
-                                    />
-                                )}
-                            </div>
-                            <RecDisplay recommendations={pickState.data} />
-                        </div>
+                        <RecDisplay recommendations={pickState.data} />
                     )}
-                </>
+                </section>
             )}
         </div>
     );

@@ -15,27 +15,15 @@ interface PickTableProps {
 
 const PickTable = ({ picks, width }: PickTableProps) => {
     return (
-        <TableContainer sx={{ width: width, maxHeight: 325 }} component={Paper}>
-            <Table
-                sx={{
-                    width: "100%",
-                    borderWidth: 1,
-                    borderStyle: "solid",
-                }}
-                stickyHeader
-                aria-label="simple table"
-            >
+        <TableContainer
+            sx={{ width: width, maxHeight: 325, borderRadius: "14px" }}
+            component={Paper}
+            elevation={0}
+        >
+            <Table sx={{ width: "100%" }} stickyHeader aria-label="picks table">
                 <TableHead>
                     <TableRow>
-                        <TableCell
-                            sx={{
-                                fontWeight: "bold",
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                                color: "#A44200",
-                                textAlign: "center",
-                            }}
-                        >
+                        <TableCell sx={{ textAlign: "center" }}>
                             Title
                         </TableCell>
                     </TableRow>
@@ -45,24 +33,22 @@ const PickTable = ({ picks, width }: PickTableProps) => {
                         <TableRow
                             key={row.url}
                             sx={{
+                                "&:hover": { backgroundColor: "#231F1C" },
                                 "&:last-child td, &:last-child th": {
-                                    border: 0,
+                                    borderBottom: 0,
                                 },
                             }}
                         >
                             <TableCell
-                                sx={{
-                                    fontFamily:
-                                        "Verdana, Geneva, Tahoma, sans-serif",
-                                    textAlign: "center",
-                                }}
+                                sx={{ textAlign: "center" }}
                                 component="th"
                                 scope="row"
                             >
                                 <a
-                                    className="hover:underline hover:decoration-amber-800 hover:shadow-md transition duration-200"
+                                    className="text-[#F3EDE4] hover:text-[#E05A47] hover:underline underline-offset-4 transition-colors duration-150"
                                     href={row.url}
                                     target="_blank"
+                                    rel="noreferrer"
                                 >
                                     {row.title}
                                 </a>

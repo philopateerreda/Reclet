@@ -1,5 +1,16 @@
 [
     {
+        "release": "v2.0.0",
+        "date": "12/10/26",
+        "author": "Philopateer Reda",
+        "notes": [
+            "Rebranded the project to Reclet with a complete UI/UX overhaul featuring a warm 35mm dark cinema aesthetic, unified curatorial workbench, redesigned cards, charts, and navigation.",
+            "Added full offline / no-scraping mode: upload your own Letterboxd export (.zip) directly via the Load Reel button to analyze your profile and generate recommendations even when live scraping from Letterboxd is unavailable.",
+            "Expanded the local film catalog to a 2025-2026 dataset (136,000+ titles) covering feature films, TV shows, and verified short films, with accurate runtime/year filtering and runtime & TV badges on movie cards.",
+            "Added in-memory caching with automatic cache invalidation on new archive uploads, re-enabled local form controls, and removed legacy shutdown banners and ad sidebars."
+        ]
+    },
+    {
         "release": "v1.5.3",
         "date": "1/4/26",
         "notes": [

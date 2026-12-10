@@ -1,11 +1,17 @@
 import asyncio
 from dotenv import load_dotenv
-from openai import OpenAI
+try:
+    from openai import OpenAI
+except ImportError:
+    OpenAI = None
 import os
 from pydantic import BaseModel
 from typing import Literal, Sequence
 import sys
-import tiktoken
+try:
+    import tiktoken
+except ImportError:
+    tiktoken = None
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.append(project_root)
@@ -14,9 +20,17 @@ from infra.custom_exceptions import DescriptionLengthException, FilterParseExcep
 
 load_dotenv()
 
-client = OpenAI(
-    api_key=os.getenv("OPENAI_API_KEY"),
-)
+_client = None
+
+
+def _get_openai_client():
+    global _client
+    api_key = os.getenv("OPENAI_API_KEY")
+    if OpenAI is None or not api_key:
+        return None
+    if _client is None:
+        _client = OpenAI(api_key=api_key)
+    return _client
 
 
 class FilterExtraction(BaseModel):
@@ -65,12 +79,22 @@ async def generate_recommendation_filters(prompt: str) -> FilterExtraction:
         A pydantic model containing the recommendation filters.
     """
     # Verifies prompt length
-    encoder = tiktoken.get_encoding(encoding_name="o200k_base")
-    encoding = encoder.encode(text=prompt)
+    if tiktoken is not None:
+        encoder = tiktoken.get_encoding(encoding_name="o200k_base")
+        encoding = encoder.encode(text=prompt)
+        token_len = len(encoding)
+    else:
+        token_len = len(prompt.split())
 
-    if len(encoding) > 50:
+    if token_len > 50:
         print("Description is too long", file=sys.stderr)
         raise DescriptionLengthException("Description is too long")
+
+    client = _get_openai_client()
+    if client is None:
+        raise FilterParseException(
+            "Natural language filters require OPENAI_API_KEY; use Manual filters in local mode."
+        )
 
     # Gets the OpenAI API response
     response = client.responses.parse(

@@ -1,8 +1,141 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-    font-family: Verdana, Geneva, Tahoma, sans-serif;
-    scrollbar-width: auto;
+:root {
+    --kino-bg: #141210;
+    --kino-surface: #1c1917;
+    --kino-well: #25211e;
+    --kino-hover: #2e2925;
+    --kino-border: #302b26;
+    --kino-border-strong: #463f38;
+    --kino-ink: #f3ede4;
+    --kino-ink-muted: #aba093;
+    --kino-ink-faint: #786e64;
+    --kino-vermilion: #e05a47;
+    --kino-vermilion-hover: #eb6f5d;
+    --kino-amber: #e6b35a;
+    --kino-sage: #5bc489;
+}
+
+@layer base {
+    html {
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont,
+            "Segoe UI", sans-serif;
+        background-color: var(--kino-bg);
+        color: var(--kino-ink);
+        color-scheme: dark;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scrollbar-width: thin;
+        scrollbar-color: #3a342e #141210;
+    }
+
+    body {
+        background-color: var(--kino-bg);
+        color: var(--kino-ink);
+        margin: 0;
+        min-height: 100vh;
+    }
+
+    ::selection {
+        background-color: rgba(224, 90, 71, 0.28);
+        color: #f3ede4;
+    }
+}
+
+.font-editorial {
+    font-family: "Fraunces", Georgia, "Times New Roman", serif;
+    font-optical-sizing: auto;
+}
+
+.font-mono-num {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Ultra-subtle 35mm film-grain atmosphere (zero glow, pure print warmth) */
+.kino-grain {
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Warm thin scrollbars */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: #141210;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #352f29;
+    border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #4e463e;
+}
+
+/* react-multi-select-component warm darkroom fallback */
+.rmsc {
+    --rmsc-main: #e05a47 !important;
+    --rmsc-hover: #2e2925 !important;
+    --rmsc-selected: #28201d !important;
+    --rmsc-border: #302b26 !important;
+    --rmsc-gray: #aba093 !important;
+    --rmsc-bg: #25211e !important;
+    --rmsc-p: 10px !important;
+    --rmsc-radius: 8px !important;
+    --rmsc-h: 40px !important;
+    color: #f3ede4 !important;
+    font-size: 0.875rem !important;
+}
+
+.rmsc .dropdown-container {
+    background-color: #25211e !important;
+    border: 1px solid #302b26 !important;
+    border-radius: 8px !important;
+    color: #f3ede4 !important;
+}
+
+.rmsc .panel-content {
+    background-color: #1c1917 !important;
+    border: 1px solid #302b26 !important;
+    border-radius: 8px !important;
+}
+
+/* react-multi-carousel cinema darkroom controls */
+.react-multiple-carousel__arrow {
+    background: rgba(20, 18, 16, 0.92) !important;
+    border: 1px solid #3d3630 !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    transition: border-color 150ms ease, background-color 150ms ease !important;
+}
+
+.react-multiple-carousel__arrow:hover {
+    background: #25211e !important;
+    border-color: #e05a47 !important;
+}
+
+.react-multiple-carousel__arrow::before {
+    font-size: 14px !important;
+    color: #f3ede4 !important;
+}
+
+.react-multi-carousel-dot button {
+    border: 1px solid #4a423a !important;
+    background: transparent !important;
+    width: 7px !important;
+    height: 7px !important;
+    margin-right: 6px !important;
+}
+
+.react-multi-carousel-dot--active button {
+    background: #e05a47 !important;
+    border-color: #e05a47 !important;
 }

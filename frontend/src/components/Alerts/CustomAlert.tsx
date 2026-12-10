@@ -9,8 +9,10 @@ interface CustomAlertProps {
 
 const CustomAlert = ({ severity, message }: CustomAlertProps) => {
     return (
-        <div className="w-4/5 sm:w-3/5 max-w-fit mx-auto mt-8">
-            <Alert severity={severity}>{message}</Alert>
+        <div className="w-full max-w-[1160px] mx-auto mt-5 px-4 sm:px-6 lg:px-8">
+            <Alert severity={severity} sx={{ alignItems: "center" }}>
+                {message}
+            </Alert>
         </div>
     );
 };

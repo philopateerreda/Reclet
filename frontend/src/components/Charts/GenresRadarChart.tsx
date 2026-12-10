@@ -11,7 +11,7 @@ import {
 
 import useIsScreenSm from "../../hooks/useIsScreenSm";
 
-const COLORS = ["#7f5539", "#e6ccb2"];
+const COLORS = ["#E05A47", "#5BC489"];
 
 interface GenresRadarChartProps {
     data: Record<string, Record<string, number>>;
@@ -34,39 +34,59 @@ const GenresRadarChart = ({ data }: GenresRadarChartProps) => {
     });
 
     return (
-        <div className="w-full flex flex-col">
-            <h3 className="w-fit mx-auto text-lg sm:text-xl">
-                Genre Preferences
-            </h3>
+        <div className="w-full flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+                <h3 className="font-editorial text-xl text-[#F3EDE4]">
+                    Genre Overlap
+                </h3>
+                <span className="text-[10px] font-mono-num uppercase tracking-[0.12em] text-[#786E64]">
+                    0–5★ scale
+                </span>
+            </div>
             <ResponsiveContainer width="100%" aspect={1.5}>
                 <RadarChart data={chartData}>
-                    <PolarGrid />
+                    <PolarGrid stroke="#302B26" />
                     <PolarAngleAxis
                         dataKey="genre"
                         tick={
                             isScreenSm
                                 ? {
-                                      fontSize: 12,
-                                      fill: "#000000",
+                                      fontSize: 11,
+                                      fill: "#ABA093",
                                   }
                                 : {
                                       fontSize: 8,
-                                      fill: "#000000",
+                                      fill: "#ABA093",
                                   }
                         }
                     />
                     <PolarRadiusAxis
                         domain={[0, 5]}
                         tickCount={6}
+                        stroke="#302B26"
                         tick={{
                             fontSize: 10,
-                            fill: "#ffffff",
+                            fill: "#786E64",
                         }}
                     />
-                    {isScreenSm && <Tooltip />}
+                    {isScreenSm && (
+                        <Tooltip
+                            contentStyle={{
+                                backgroundColor: "#1C1917",
+                                border: "1px solid #3D3630",
+                                borderRadius: "10px",
+                                color: "#F3EDE4",
+                                fontSize: "12px",
+                            }}
+                            labelStyle={{
+                                color: "#ABA093",
+                                marginBottom: "4px",
+                            }}
+                        />
+                    )}
                     <Legend
                         wrapperStyle={{
-                            fontSize: isScreenSm ? "16px" : "12px",
+                            fontSize: isScreenSm ? "12px" : "11px",
                         }}
                     />
 
@@ -76,8 +96,9 @@ const GenresRadarChart = ({ data }: GenresRadarChartProps) => {
                             name={user}
                             dataKey={user}
                             stroke={COLORS[i % COLORS.length]}
+                            strokeWidth={2}
                             fill={COLORS[i % COLORS.length]}
-                            fillOpacity={0.25}
+                            fillOpacity={0.22}
                         />
                     ))}
                 </RadarChart>

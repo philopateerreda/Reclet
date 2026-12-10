@@ -22,12 +22,12 @@
     {
         "section": "general",
         "question": "How can I suggest a new feature, leave feedback, or report a bug?",
-        "answer": "I am extremely receptive to feedback of any kind, and I have linked two Google forms at the bottom of the page. One of them is to submit suggestions, and the other is to share feedback and bugs. I am always looking for new features to implement!"
+        "answer": "You can open an issue on the Reclet GitHub repository or email Philopateer Reda directly using the links in the footer at the bottom of the page."
     },
     {
         "section": "general",
         "question": "Can I contact you?",
-        "answer": "Yes! I've linked my email, LinkedIn, and Instagram at the bottom of the page. Feel free to reach out to me to talk about my site, movies, or anything at all. If you follow me on Instagram, send a message that you're from my website (I typically remove unknown followers)."
+        "answer": "Yes! Email, LinkedIn, GitHub, Facebook, and Letterboxd links for Philopateer Reda are available in the footer at the bottom of the page and in the v2.0.0 release notes."
     },
     {
         "section": "general",
@@ -37,7 +37,7 @@
     {
         "section": "general",
         "question": "How can I help support this website?",
-        "answer": "It costs $7 per month for the server to keep the website operational. Ad revenue offsets some of the cost as the site grows in popularity, but most of the cost comes out of my own pocket. If you enjoy the site and want to support my work, consider donating through the link at the bottom of the page!"
+        "answer": "Reclet is open source on GitHub—starring the repository, reporting bugs, or contributing improvements is the best way to support the project."
     },
     {
         "section": "recommendations",

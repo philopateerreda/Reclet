@@ -2,7 +2,6 @@ import { useState } from "react";
 
 import ErasLineChart from "../Charts/ErasLineChart";
 import GenresRadarChart from "../Charts/GenresRadarChart";
-import HorizontalDivider from "../Layout/HorizontalDivider";
 import PolarizingWatchCard from "../Cards/PolarizingWatchCard";
 import SharedFavoriteCard from "../Cards/SharedFavoriteCard";
 
@@ -13,181 +12,149 @@ import { CompatibilityResponse } from "../../types/CompatibilityTypes";
 interface CompatibilityDisplayProps {
     compatibility: CompatibilityResponse;
 }
+
 const CompatibilityDisplay = ({ compatibility }: CompatibilityDisplayProps) => {
-    const [
-        showFilmCompatibilityExplanation,
-        setShowFilmCompatibilityExplanation,
-    ] = useState<boolean>(true);
-    const [
-        showGenreCompatibilityExplanation,
-        setShowGenreCompatibilityExplanation,
-    ] = useState<boolean>(true);
-    const [
-        showEraCompatibilityExplanation,
-        setShowEraCompatibilityExplanation,
-    ] = useState<boolean>(true);
+    const [showMethodology, setShowMethodology] = useState<boolean>(false);
+
+    const scores = [
+        {
+            kicker: "01 · Overall",
+            label: "Film Compatibility",
+            score: compatibility.film_compatibility_score,
+            desc: "Similarity between rating patterns across films with comparable traits.",
+            barColor: "bg-[#E05A47]",
+            textColor: "text-[#E05A47]",
+        },
+        {
+            kicker: "02 · Taste Shape",
+            label: "Genre Compatibility",
+            score: compatibility.genre_compatibility_score,
+            desc: "Overlapping area between both users' genre rating polygons.",
+            barColor: "bg-[#E6B35A]",
+            textColor: "text-[#E6B35A]",
+        },
+        {
+            kicker: "03 · Time Period",
+            label: "Era Compatibility",
+            score: compatibility.era_compatibility_score,
+            desc: "Alignment of average ratings across cinema release decades.",
+            barColor: "bg-[#5BC489]",
+            textColor: "text-[#5BC489]",
+        },
+    ];
+
     return (
-        <div className="w-80 sm:w-128 mx-auto mt-8 flex flex-col space-y-4">
-            {/* Film compatibility score */}
-            <h2 className="relative w-full mx-auto text-xl sm:text-2xl text-center">
-                Film Compatibility Score{" "}
-                <LightbulbIcon
-                    className={`absolute right-1 top-1/2 -translate-y-1/2 w-fit ${
-                        showFilmCompatibilityExplanation
-                            ? "text-palette-lightbrown"
-                            : "text-gray-200"
-                    } hover:cursor-pointer`}
-                    onClick={() =>
-                        setShowFilmCompatibilityExplanation(
-                            !showFilmCompatibilityExplanation
-                        )
-                    }
-                />
-            </h2>
+        <div className="w-full flex flex-col gap-6">
+            {/* Match Header Bar */}
+            <div className="px-5 py-4 rounded-xl bg-[#1C1917] border border-[#302B26] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                    <span className="px-2.5 py-1 rounded-md bg-[#E05A47]/15 border border-[#E05A47]/40 text-xs font-mono-num font-medium text-[#E05A47]">
+                        @{compatibility.username_1}
+                    </span>
+                    <span className="font-editorial italic text-base text-[#786E64]">
+                        vs
+                    </span>
+                    <span className="px-2.5 py-1 rounded-md bg-[#5BC489]/15 border border-[#5BC489]/40 text-xs font-mono-num font-medium text-[#5BC489]">
+                        @{compatibility.username_2}
+                    </span>
+                </div>
 
-            <p className="w-fit mx-auto text-3xl sm:text-4xl text-palette-darkbrown font-semibold">
-                {compatibility.film_compatibility_score}
-            </p>
-            {showFilmCompatibilityExplanation && (
-                <>
-                    <p className="text-justify sm:text-left">
-                        Based on their Letterboxd profiles,{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_1}
-                        </span>{" "}
-                        and{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_2}
-                        </span>{" "}
-                        have a film compatibility score of{" "}
-                        {compatibility.film_compatibility_score}. The score
-                        ranges from 0 to 100, and a higher score indicates
-                        greater compatibility.
-                    </p>
-                    <p className="text-justify sm:text-left">
-                        This metric is calculated by looking at the similarity
-                        between rating patterns. If two users similarly rate
-                        movies with comparable characteristics, their film
-                        compatibility score will be higher.
-                    </p>
-                </>
-            )}
-            <HorizontalDivider color="darkbrown" />
+                <button
+                    type="button"
+                    onClick={() => setShowMethodology(!showMethodology)}
+                    className={`px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        showMethodology
+                            ? "bg-[#E6B35A]/15 border-[#E6B35A]/50 text-[#E6B35A]"
+                            : "bg-[#221E1B] border-[#302B26] text-[#ABA093] hover:text-[#F3EDE4]"
+                    }`}
+                >
+                    <LightbulbIcon sx={{ fontSize: 15 }} />
+                    <span>
+                        {showMethodology
+                            ? "Hide Methodology"
+                            : "How Scores Work"}
+                    </span>
+                </button>
+            </div>
 
-            {/* Genre Compatibility Score */}
-            <h2 className="relative w-full mx-auto text-xl sm:text-2xl text-center">
-                Genre Compatibility Score{" "}
-                <LightbulbIcon
-                    className={`absolute right-1 top-1/2 -translate-y-1/2 w-fit ${
-                        showGenreCompatibilityExplanation
-                            ? "text-palette-lightbrown"
-                            : "text-gray-200"
-                    } hover:cursor-pointer`}
-                    onClick={() =>
-                        setShowGenreCompatibilityExplanation(
-                            !showGenreCompatibilityExplanation
-                        )
-                    }
-                />
-            </h2>
-            <p className="w-fit mx-auto text-3xl sm:text-4xl text-palette-darkbrown font-semibold">
-                {compatibility.genre_compatibility_score}
-            </p>
-            <GenresRadarChart data={compatibility.genre_preferences} />
-            {showGenreCompatibilityExplanation && (
-                <>
-                    <p className="text-justify sm:text-left">
-                        Based on their genre preferences,{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_1}
-                        </span>{" "}
-                        and{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_2}
-                        </span>{" "}
-                        have a genre compatibility score of{" "}
-                        {compatibility.genre_compatibility_score}. The score
-                        ranges from 0 to 100, and a higher score indicates
-                        greater compatibility.
-                    </p>
-                    <p className="text-justify sm:text-left">
-                        The genre preferences chart overlays the average rating
-                        given to each genre by both users. This metric is
-                        calculated by measuring the overlapping area of the
-                        polygons created by the genre distribution. If there is
-                        more overlap between users, the genre compatibility
-                        score will be higher.
-                    </p>
-                </>
-            )}
-            <HorizontalDivider color="darkbrown" />
+            {/* 3-Column Visual Scoreboard */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {scores.map((item) => (
+                    <div
+                        key={item.label}
+                        className="p-6 rounded-2xl bg-[#1C1917] border border-[#302B26] flex flex-col justify-between gap-4"
+                    >
+                        <div className="flex items-center justify-between">
+                            <span className="text-[10px] font-mono-num uppercase tracking-[0.14em] text-[#786E64]">
+                                {item.kicker}
+                            </span>
+                            <span className="text-xs font-medium text-[#ABA093]">
+                                {item.label}
+                            </span>
+                        </div>
 
-            {/* Era Compatibility Score */}
-            <h2 className="relative w-full mx-auto text-xl sm:text-2xl text-center">
-                Era Compatibility Score{" "}
-                <LightbulbIcon
-                    className={`absolute right-1 top-1/2 -translate-y-1/2 w-fit ${
-                        showEraCompatibilityExplanation
-                            ? "text-palette-lightbrown"
-                            : "text-gray-200"
-                    } hover:cursor-pointer`}
-                    onClick={() =>
-                        setShowEraCompatibilityExplanation(
-                            !showEraCompatibilityExplanation
-                        )
-                    }
-                />
-            </h2>
+                        <div className="flex items-baseline gap-1.5">
+                            <span
+                                className={`font-mono-num text-5xl font-semibold leading-none ${item.textColor}`}
+                            >
+                                {item.score}
+                            </span>
+                            <span className="font-mono-num text-sm text-[#786E64]">
+                                / 100
+                            </span>
+                        </div>
 
-            <p className="w-fit mx-auto text-3xl sm:text-4xl text-palette-darkbrown font-semibold">
-                {compatibility.era_compatibility_score}
-            </p>
-            <ErasLineChart data={compatibility.era_preferences} />
-            {showEraCompatibilityExplanation && (
-                <>
-                    <p className="text-justify sm:text-left">
-                        Based on their Letterboxd profiles,{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_1}
-                        </span>{" "}
-                        and{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_2}
-                        </span>{" "}
-                        have an era compatibility score of{" "}
-                        {compatibility.era_compatibility_score}. The score
-                        ranges from 0 to 100, and a higher score indicates
-                        greater compatibility.
-                    </p>
-                    <p className="text-justify sm:text-left">
-                        This metric is calculated by looking at the similarity
-                        between ratings for each decade. If two users similarly
-                        rate movies across decades, their era compatibility
-                        score will be higher.
-                    </p>
-                </>
-            )}
-            <HorizontalDivider color="darkbrown" />
+                        <div className="w-full h-1.5 rounded-full bg-[#2A2521] overflow-hidden">
+                            <div
+                                className={`h-full rounded-full ${item.barColor}`}
+                                style={{
+                                    width: `${Math.min(
+                                        100,
+                                        Math.max(0, Number(item.score))
+                                    )}%`,
+                                }}
+                            />
+                        </div>
 
-            {/* Shared Favorites */}
-            <h2 className="w-fit mx-auto text-xl sm:text-2xl">
-                Shared Favorites
-            </h2>
-            {compatibility.shared_favorites ? (
-                <div className="flex flex-col gap-4">
-                    <p className="text-justify sm:text-left">
-                        There are {compatibility.shared_favorites.length} movies
-                        that{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_1}
-                        </span>{" "}
-                        and{" "}
-                        <span className="text-palette-darkbrown">
-                            {compatibility.username_2}
-                        </span>{" "}
-                        have both rated 4.5★ or higher on Letterboxd.
-                    </p>
-                    <div className="w-fit mx-auto grid grid-cols-4 sm:grid-cols-5 gap-2">
+                        {showMethodology && (
+                            <p className="text-xs leading-relaxed text-[#ABA093] pt-2 border-t border-[#2A2521]">
+                                {item.desc}
+                            </p>
+                        )}
+                    </div>
+                ))}
+            </div>
+
+            {/* 2-Column Analytical Charts */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <section className="p-6 rounded-2xl bg-[#1C1917] border border-[#302B26]">
+                    <GenresRadarChart data={compatibility.genre_preferences} />
+                </section>
+                <section className="p-6 rounded-2xl bg-[#1C1917] border border-[#302B26]">
+                    <ErasLineChart data={compatibility.era_preferences} />
+                </section>
+            </div>
+
+            {/* Shared Favorites Poster Wall */}
+            <section className="p-6 rounded-2xl bg-[#1C1917] border border-[#302B26] flex flex-col gap-4">
+                <div className="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-[#2C2722]">
+                    <div>
+                        <span className="text-[10px] font-mono-num uppercase tracking-[0.14em] text-[#E6B35A]">
+                            Common Ground · 4.5★+
+                        </span>
+                        <h2 className="font-editorial text-2xl text-[#F3EDE4] mt-0.5">
+                            Shared Favorites
+                        </h2>
+                    </div>
+                    {compatibility.shared_favorites && (
+                        <span className="px-2.5 py-0.5 rounded-md bg-[#25211E] border border-[#302B26] text-xs font-mono-num text-[#E6B35A]">
+                            {compatibility.shared_favorites.length} films
+                        </span>
+                    )}
+                </div>
+
+                {compatibility.shared_favorites ? (
+                    <div className="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-3">
                         {compatibility.shared_favorites.map((favorite) => (
                             <SharedFavoriteCard
                                 key={favorite.url}
@@ -195,40 +162,34 @@ const CompatibilityDisplay = ({ compatibility }: CompatibilityDisplayProps) => {
                             />
                         ))}
                     </div>
-                </div>
-            ) : (
-                <p className="text-justify sm:text-left">
-                    There are no movies that{" "}
-                    <span className="text-palette-darkbrown">
-                        {compatibility.username_1}
-                    </span>{" "}
-                    and{" "}
-                    <span className="text-palette-darkbrown">
-                        {compatibility.username_2}
-                    </span>{" "}
-                    have both rated 4.5★ or higher on Letterboxd.
-                </p>
-            )}
-            <HorizontalDivider color="darkbrown" />
-
-            {/* Polarizing Watches */}
-            <h2 className="w-fit mx-auto text-xl sm:text-2xl">
-                Polarizing Watches
-            </h2>
-            {compatibility.polarizing_watches ? (
-                <div className="flex flex-col gap-4">
-                    <p className="text-justify sm:text-left">
-                        These movies were rated the most differently by{" "}
-                        <span className="text-palette-darkbrown">
+                ) : (
+                    <p className="text-sm text-[#786E64]">
+                        No films rated 4.5★ or higher by both{" "}
+                        <span className="text-[#E05A47]">
                             {compatibility.username_1}
                         </span>{" "}
                         and{" "}
-                        <span className="text-palette-darkbrown">
+                        <span className="text-[#5BC489]">
                             {compatibility.username_2}
                         </span>
                         .
                     </p>
-                    <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                )}
+            </section>
+
+            {/* Polarizing Watches */}
+            <section className="p-6 rounded-2xl bg-[#1C1917] border border-[#302B26] flex flex-col gap-4">
+                <div className="pb-3 border-b border-[#2C2722]">
+                    <span className="text-[10px] font-mono-num uppercase tracking-[0.14em] text-[#E05A47]">
+                        Biggest Disagreements
+                    </span>
+                    <h2 className="font-editorial text-2xl text-[#F3EDE4] mt-0.5">
+                        Polarizing Watches
+                    </h2>
+                </div>
+
+                {compatibility.polarizing_watches ? (
+                    <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3.5">
                         {compatibility.polarizing_watches.map((watch) => (
                             <PolarizingWatchCard
                                 key={watch.url}
@@ -238,26 +199,20 @@ const CompatibilityDisplay = ({ compatibility }: CompatibilityDisplayProps) => {
                             />
                         ))}
                     </div>
-                </div>
-            ) : (
-                <p className="text-justify sm:text-left">
-                    There are no movies such that the ratings given by{" "}
-                    <span className="text-palette-darkbrown">
-                        {compatibility.username_1}
-                    </span>{" "}
-                    and{" "}
-                    <span className="text-palette-darkbrown">
-                        {compatibility.username_2}
-                    </span>{" "}
-                    differed by 2 stars or more.
-                </p>
-            )}
-            <HorizontalDivider color="darkbrown" />
-
-            <p className="text-justify sm:text-left">
-                The FAQ explains the calculation of each metric in greater
-                technical detail.
-            </p>
+                ) : (
+                    <p className="text-sm text-[#786E64]">
+                        No films where ratings from{" "}
+                        <span className="text-[#E05A47]">
+                            {compatibility.username_1}
+                        </span>{" "}
+                        and{" "}
+                        <span className="text-[#5BC489]">
+                            {compatibility.username_2}
+                        </span>{" "}
+                        differed by 2 stars or more.
+                    </p>
+                )}
+            </section>
         </div>
     );
 };

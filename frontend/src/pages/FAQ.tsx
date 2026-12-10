@@ -27,9 +27,8 @@ const FrequentlyAskedQuestions = () => {
             setLoading(true);
             try {
                 const FAQResponse = await axios.get(
-                    `${backend}/api/get-frequently-asked-questions`
+                    `${backend}/api/get-frequently-asked-questions`,
                 );
-                // console.log(FAQResponse.data.data);
                 setFAQ(FAQResponse.data.data);
             } catch (error: unknown) {
                 if (
@@ -51,35 +50,45 @@ const FrequentlyAskedQuestions = () => {
         };
         fetchFAQ();
     }, []);
+
     return (
-        <div className="my-2">
+        <div className="w-full">
             <Helmet>
-                <title>Frequently Asked Questions</title>
-                <link
-                    rel="canonical"
-                    href="https://recommendations.victorverma.com/frequently-asked-questions"
-                />
+                <title>Reclet — Frequently Asked Questions</title>
             </Helmet>
 
-            <PageTitle title="Frequently Asked Questions" />
+            <PageTitle
+                kicker="05 · Reference"
+                title="Frequently Asked Questions"
+                subtitle="How the recommendation engine, rating predictions, watchlist roulette, and taste compatibility scores work under the hood."
+            />
 
             {loading && (
-                <div className="w-64 mt-8 mx-auto">
-                    <LinearIndeterminate />
+                <div className="max-w-md mx-auto my-16 flex flex-col items-center gap-4">
+                    <p className="text-xs font-mono-num uppercase tracking-[0.14em] text-[#ABA093]">
+                        Loading reference guide...
+                    </p>
+                    <div className="w-full">
+                        <LinearIndeterminate />
+                    </div>
                 </div>
             )}
 
             {!loading && FAQ && (
-                <div className="flex flex-col space-y-4">
-                    {sections.map((section, index) => (
-                        <FAQSection
-                            key={index}
-                            title={section.title}
-                            items={FAQ.filter(
-                                (item) => item.section === section.section
-                            )}
-                        />
-                    ))}
+                <div className="max-w-3xl flex flex-col gap-10">
+                    {sections.map((section, index) => {
+                        const filtered = FAQ.filter(
+                            (item) => item.section === section.section,
+                        );
+                        if (filtered.length === 0) return null;
+                        return (
+                            <FAQSection
+                                key={index}
+                                title={section.title}
+                                items={filtered}
+                            />
+                        );
+                    })}
                 </div>
             )}
         </div>

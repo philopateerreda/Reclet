@@ -20,8 +20,17 @@ const CustomCheckbox = ({
         <FormControl component="fieldset">
             <FormGroup aria-label="position" row>
                 <FormControlLabel
+                    sx={{
+                        margin: 0,
+                        "& .MuiFormControlLabel-label": {
+                            fontSize: "0.75rem",
+                            fontWeight: 500,
+                            color: "#F3EDE4",
+                        },
+                    }}
                     control={
                         <Checkbox
+                            size="small"
                             checked={checked}
                             onChange={(
                                 event: React.ChangeEvent<HTMLInputElement>

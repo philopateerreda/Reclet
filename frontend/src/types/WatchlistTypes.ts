@@ -16,6 +16,8 @@ export type PickRandomResponse = {
     poster: string;
     url: string;
     release_year: number;
+    runtime?: number;
+    content_type?: string;
 };
 
 export type PickRecommendationResponse = {
@@ -24,6 +26,8 @@ export type PickRecommendationResponse = {
     release_year: number;
     predicted_rating: number;
     url: string;
+    runtime?: number;
+    content_type?: string;
 };
 
 export type PickState =

@@ -3,10 +3,15 @@ import os
 import sys
 import time
 from typing import Literal
-from upstash_redis.asyncio import Redis
+try:
+    from upstash_redis.asyncio import Redis
+except ImportError:
+    Redis = None
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
+
+from data_processing.local_data import is_local_mode
 
 RateLimitService = Literal[
     "recommendations",
@@ -24,8 +29,8 @@ load_dotenv()
 redis_url = os.getenv("UPSTASH_REDIS_REST_URL", None)
 redis_token = os.getenv("UPSTASH_REDIS_REST_TOKEN", None)
 
-if not redis_url or not redis_token:
-    print("Missing Redis credentials", file=sys.stderr)
+if is_local_mode() or not redis_url or not redis_token or Redis is None:
+    redis = None
 else:
     redis = Redis(
         url=redis_url,
@@ -52,6 +57,9 @@ async def is_rate_limited(
     Returns
         bool: if the IP address is rate-limited.
     """
+    if redis is None:
+        return False
+
     key = f"ratelimit:{ip}:{service}:{window_sec}"
     now_ms = int(time.time() * 1000)
     window_ms = window_sec * 1000

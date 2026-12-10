@@ -45,7 +45,7 @@ const ExportStatistics = ({
             try {
                 const dataUrl = await toPng(statisticsRef.current, {
                     cacheBust: true,
-                    backgroundColor: "#fff",
+                    backgroundColor: "#141210",
                 });
 
                 if (isMobile) {
@@ -104,47 +104,42 @@ const ExportStatistics = ({
                 >
                     <div
                         ref={statisticsRef}
-                        className="p-2"
+                        className="p-8 bg-[#141210] text-[#F3EDE4] flex flex-col gap-6"
                         style={{
-                            width: "900px",
-                            minWidth: "900px",
-                            maxWidth: "900px",
+                            width: "920px",
+                            minWidth: "920px",
+                            maxWidth: "920px",
                         }}
                     >
-                        <div className="mb-4 flex justify-between">
-                            <h1 className="text-palette-darkbrown">
-                                Letterboxd Profile Statistics
+                        <div className="pb-3 border-b border-[#302B26] flex justify-between items-baseline">
+                            <h1 className="font-editorial text-2xl text-[#F3EDE4]">
+                                Cinephile Dossier
                             </h1>
-                            <h1 className="text-palette-darkbrown">
-                                {currentUser}
+                            <h1 className="text-sm font-mono-num text-[#E05A47]">
+                                @{currentUser}
                             </h1>
-                        </div>
-
-                        <div className="max-w-4/5 mx-auto">
-                            <StatsTable statistics={simpleStats} />
                         </div>
 
                         <PercentilesDisplay percentiles={percentiles} />
 
+                        <StatsTable statistics={simpleStats} />
+
                         <ErasDisplay era_averages={simpleStats.era_averages} />
 
-                        <div className="mt-2 flex justify-between">
-                            <h1 className="text-palette-darkbrown">
-                                https://recommendations.victorverma.com
-                            </h1>
-                            <h1 className="text-palette-darkbrown">
-                                {generatedDatetime}
-                            </h1>
+                        <div className="pt-3 border-t border-[#302B26] flex justify-between text-xs text-[#786E64] font-mono-num">
+                            <span>RECLET · Letterboxd Curator</span>
+                            <span>{generatedDatetime}</span>
                         </div>
                     </div>
                 </div>
             )}
 
             <button
+                type="button"
                 onClick={handleShareStatistics}
-                className="block mt-4 mx-auto p-2 rounded-md hover:shadow-md bg-gray-200 hover:bg-palette-lightbrown"
+                className="px-4 py-2 text-xs font-medium rounded-lg border border-[#302B26] bg-[#221E1B] text-[#F3EDE4] hover:border-[#E05A47]/70 hover:text-[#E05A47] transition-colors cursor-pointer"
             >
-                Share Statistics
+                Share Dossier PNG
             </button>
         </>
     );

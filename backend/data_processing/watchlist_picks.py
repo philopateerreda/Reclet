@@ -2,7 +2,7 @@ import aiohttp
 import argparse
 import asyncio
 from bs4 import BeautifulSoup, Tag
-from flask import current_app
+from flask import current_app, has_app_context
 from itertools import chain
 import json
 import os
@@ -14,6 +14,8 @@ from typing import Any, Dict, Literal, Sequence
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
 
+from data_processing import database
+from data_processing.local_data import is_local_mode, load_local_watchlist
 from data_processing.utils import redis
 from infra.custom_exceptions import WatchlistEmptyException, WatchlistOverlapException
 from model.recommender import merge_recommendations, recommend_n_watchlist_movies
@@ -69,11 +71,30 @@ async def get_user_watchlist_picks(
         num_picks = min(num_picks, len(watchlist_pool))
         picks = random.sample(watchlist_pool, num_picks) if watchlist_pool else []
 
-        async with aiohttp.ClientSession() as session:
-            tasks = [get_letterboxd_data(url=url, session=session) for url in picks]
-            watchlist_picks = await asyncio.gather(*tasks)
+        if is_local_mode():
+            movie_data = database.get_movie_data()
+            pick_slugs = [
+                p.replace("https://www.letterboxd.com", "")
+                for p in picks
+                if p is not None
+            ]
+            matched = movie_data[movie_data["url"].isin(pick_slugs)]
+            watchlist_picks = [
+                {
+                    "url": row["url"],
+                    "title": row["title"],
+                    "content_type": row["content_type"],
+                    "release_year": int(row["release_year"]),
+                    "poster": row["poster"],
+                }
+                for _, row in matched.iterrows()
+            ]
+        else:
+            async with aiohttp.ClientSession() as session:
+                tasks = [get_letterboxd_data(url=url, session=session) for url in picks]
+                watchlist_picks = await asyncio.gather(*tasks)
 
-        watchlist_picks = [pick for pick in watchlist_picks if pick is not None]
+            watchlist_picks = [pick for pick in watchlist_picks if pick is not None]
 
         # Multiple of 6 for UI formatting
         n = len(watchlist_picks)
@@ -119,7 +140,8 @@ async def fetch_watchlist(
     Asynchronously scrapes the user watchlists
     """
 
-    if current_app.config.get("TESTING"):
+    is_testing = has_app_context() and current_app.config.get("TESTING")
+    if is_testing:
         cache_key = f"test:user_watchlist:{user}"
     else:
         cache_key = f"user_watchlist:{user}"
@@ -130,7 +152,10 @@ async def fetch_watchlist(
     else:
         start = time.perf_counter()
         try:
-            watchlist = await get_watchlist(user=user, session=session)
+            if is_local_mode():
+                watchlist = list(load_local_watchlist(user=user))
+            else:
+                watchlist = await get_watchlist(user=user, session=session)
         except WatchlistEmptyException as e:
             print(e, file=sys.stderr)
             raise e

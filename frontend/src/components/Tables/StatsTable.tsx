@@ -13,204 +13,82 @@ interface StatsTableProps {
 }
 
 const StatsTable = ({ statistics }: StatsTableProps) => {
+    const rows = [
+        {
+            category: "User Rating",
+            mean: statistics.user_rating.mean,
+            std: statistics.user_rating.std,
+        },
+        {
+            category: "Letterboxd Rating",
+            mean: statistics.letterboxd_rating.mean,
+            std: statistics.letterboxd_rating.std,
+        },
+        {
+            category: "Rating Differential",
+            mean: statistics.rating_differential.mean,
+            std: "—",
+        },
+        {
+            category: "Letterboxd Rating Count",
+            mean: statistics.letterboxd_rating_count.mean.toLocaleString(),
+            std: "—",
+        },
+    ];
+
     return (
         <TableContainer
-            sx={{ width: "100%", margin: "auto" }}
+            sx={{
+                width: "100%",
+                margin: "auto",
+                borderRadius: "14px",
+                overflow: "hidden",
+            }}
             component={Paper}
+            elevation={0}
         >
-            <Table
-                sx={{
-                    width: "100%",
-                    borderWidth: 1,
-                    borderStyle: "solid",
-                }}
-                stickyHeader
-                aria-label="simple table"
-            >
+            <Table sx={{ width: "100%" }} stickyHeader aria-label="stats table">
                 <TableHead>
                     <TableRow>
-                        <TableCell
-                            sx={{
-                                fontWeight: "bold",
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                                color: "#7f5539",
-                            }}
-                        >
-                            Category
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontWeight: "bold",
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                                color: "#7f5539",
-                            }}
-                        >
-                            Mean
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontWeight: "bold",
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                                color: "#7f5539",
-                            }}
-                            align="right"
-                        >
-                            Standard Deviation
-                        </TableCell>
+                        <TableCell>Metric</TableCell>
+                        <TableCell align="right">Mean</TableCell>
+                        <TableCell align="right">Std. Dev.</TableCell>
                     </TableRow>
                 </TableHead>
                 <TableBody>
-                    <TableRow
-                        sx={{
-                            "&:last-child td, &:last-child th": {
-                                border: 0,
-                            },
-                        }}
-                    >
-                        <TableCell
+                    {rows.map((row) => (
+                        <TableRow
+                            key={row.category}
                             sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
+                                "&:hover": { backgroundColor: "#231F1C" },
+                                "&:last-child td, &:last-child th": {
+                                    borderBottom: 0,
+                                },
                             }}
-                            component="th"
-                            scope="row"
                         >
-                            User Rating
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            {statistics.user_rating.mean}
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            align="right"
-                        >
-                            {statistics.user_rating.std}
-                        </TableCell>
-                    </TableRow>
-                    <TableRow
-                        sx={{
-                            "&:last-child td, &:last-child th": {
-                                border: 0,
-                            },
-                        }}
-                    >
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            Letterboxd Rating
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            {statistics.letterboxd_rating.mean}
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            align="right"
-                        >
-                            {statistics.letterboxd_rating.std}
-                        </TableCell>
-                    </TableRow>
-                    <TableRow
-                        sx={{
-                            "&:last-child td, &:last-child th": {
-                                border: 0,
-                            },
-                        }}
-                    >
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            Rating Differential
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            {statistics.rating_differential.mean}
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            align="right"
-                        >
-                            N/A
-                        </TableCell>
-                    </TableRow>
-                    <TableRow
-                        sx={{
-                            "&:last-child td, &:last-child th": {
-                                border: 0,
-                            },
-                        }}
-                    >
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            Letterboxd Rating Count
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            component="th"
-                            scope="row"
-                        >
-                            {statistics.letterboxd_rating_count.mean.toLocaleString()}
-                        </TableCell>
-                        <TableCell
-                            sx={{
-                                fontFamily:
-                                    "Verdana, Geneva, Tahoma, sans-serif",
-                            }}
-                            align="right"
-                        >
-                            N/A
-                        </TableCell>
-                    </TableRow>
+                            <TableCell
+                                component="th"
+                                scope="row"
+                                sx={{ color: "#F3EDE4", fontWeight: 500 }}
+                            >
+                                {row.category}
+                            </TableCell>
+                            <TableCell
+                                align="right"
+                                className="font-mono-num"
+                                sx={{ color: "#E6B35A", fontWeight: 600 }}
+                            >
+                                {row.mean}
+                            </TableCell>
+                            <TableCell
+                                align="right"
+                                className="font-mono-num"
+                                sx={{ color: "#ABA093" }}
+                            >
+                                {row.std}
+                            </TableCell>
+                        </TableRow>
+                    ))}
                 </TableBody>
             </Table>
         </TableContainer>

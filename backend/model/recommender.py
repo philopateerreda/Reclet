@@ -187,7 +187,15 @@ async def recommend_n_movies(
     recommendations = pool.sort_values(
         by="predicted_rating", ascending=False
     ).drop_duplicates(subset=["title", "release_year", "runtime"])[
-        ["title", "poster", "release_year", "predicted_rating", "url"]
+        [
+            "title",
+            "poster",
+            "release_year",
+            "runtime",
+            "content_type",
+            "predicted_rating",
+            "url",
+        ]
     ]
 
     return {"username": user, "recommendations": recommendations.iloc[:num_recs]}
@@ -262,7 +270,15 @@ async def recommend_n_watchlist_movies(
     recommendations = watchlist_movies.sort_values(
         by="predicted_rating", ascending=False
     ).drop_duplicates(subset=["title", "release_year", "runtime"])[
-        ["title", "poster", "release_year", "predicted_rating", "url"]
+        [
+            "title",
+            "poster",
+            "release_year",
+            "runtime",
+            "content_type",
+            "predicted_rating",
+            "url",
+        ]
     ]
 
     return {"username": user, "recommendations": recommendations.iloc[:num_recs]}
@@ -285,8 +301,13 @@ def merge_recommendations(
         ][f'{item["username"]}_predicted_rating'].astype("float32")
 
     # Merges dataframes to only include movies recommended for all users
+    index_cols = [
+        col
+        for col in ["title", "poster", "release_year", "runtime", "content_type", "url"]
+        if col in all_recommendations[0]["recommendations"].columns
+    ]
     to_merge = [
-        item["recommendations"].set_index(["title", "poster", "release_year", "url"])
+        item["recommendations"].set_index(index_cols)
         for item in all_recommendations
     ]
     merged_recommendations = pd.concat(to_merge, axis=1, join="inner").reset_index()
@@ -308,9 +329,22 @@ def merge_recommendations(
     merged_recommendations.drop(columns=predicted_rating_columns, inplace=True)
 
     # Sorts recommendations from highest to lowest predicted average rating
+    output_cols = [
+        col
+        for col in [
+            "title",
+            "poster",
+            "release_year",
+            "runtime",
+            "content_type",
+            "predicted_rating",
+            "url",
+        ]
+        if col in merged_recommendations.columns
+    ]
     final_merged_recommendations = merged_recommendations.sort_values(
         by="predicted_rating", ascending=False
-    )[["title", "poster", "release_year", "predicted_rating", "url"]].drop_duplicates(
+    )[output_cols].drop_duplicates(
         subset="url"
     )
 
@@ -386,7 +420,15 @@ async def predict_movies(user: str, prediction_list: Sequence[str]) -> Dict[str,
     predictions = pool.sort_values(
         by="predicted_rating", ascending=False
     ).drop_duplicates(subset=["title", "release_year", "runtime"])[
-        ["title", "poster", "release_year", "predicted_rating", "url"]
+        [
+            "title",
+            "poster",
+            "release_year",
+            "runtime",
+            "content_type",
+            "predicted_rating",
+            "url",
+        ]
     ]
 
     return {"username": user, "predictions": predictions}

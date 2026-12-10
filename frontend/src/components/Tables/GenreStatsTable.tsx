@@ -73,19 +73,21 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
     };
 
     return (
-        <div>
+        <div className="flex flex-col">
             <TableContainer
-                sx={{ width: "100%", maxHeight: 400, margin: "auto" }}
+                sx={{
+                    width: "100%",
+                    maxHeight: 420,
+                    margin: "auto",
+                    borderRadius: "14px",
+                }}
                 component={Paper}
+                elevation={0}
             >
                 <Table
-                    sx={{
-                        width: "100%",
-                        borderWidth: 1,
-                        borderStyle: "solid",
-                    }}
+                    sx={{ width: "100%" }}
                     stickyHeader
-                    aria-label="simple table"
+                    aria-label="genre stats table"
                 >
                     <TableHead>
                         <TableRow>
@@ -93,12 +95,6 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                                 sortDirection={
                                     orderBy === "genre" ? order : false
                                 }
-                                sx={{
-                                    fontWeight: "bold",
-                                    fontFamily:
-                                        "Verdana, Geneva, Tahoma, sans-serif",
-                                    color: "#7f5539",
-                                }}
                             >
                                 <TableSortLabel
                                     active={orderBy === "genre"}
@@ -116,13 +112,7 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                                         ? order
                                         : false
                                 }
-                                sx={{
-                                    fontWeight: "bold",
-                                    fontFamily:
-                                        "Verdana, Geneva, Tahoma, sans-serif",
-                                    color: "#7f5539",
-                                }}
-                                align="center"
+                                align="right"
                             >
                                 <TableSortLabel
                                     active={orderBy === "mean_user_rating"}
@@ -135,7 +125,7 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                                         handleRequestSort("mean_user_rating")
                                     }
                                 >
-                                    Mean User Rating
+                                    Mean Rating
                                 </TableSortLabel>
                             </TableCell>
                             <TableCell
@@ -144,13 +134,7 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                                         ? order
                                         : false
                                 }
-                                sx={{
-                                    fontWeight: "bold",
-                                    fontFamily:
-                                        "Verdana, Geneva, Tahoma, sans-serif",
-                                    color: "#7f5539",
-                                }}
-                                align="center"
+                                align="right"
                             >
                                 <TableSortLabel
                                     active={
@@ -167,7 +151,7 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                                         )
                                     }
                                 >
-                                    Mean Rating Diff
+                                    vs. Community
                                 </TableSortLabel>
                             </TableCell>
                         </TableRow>
@@ -182,40 +166,50 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                                 <TableRow
                                     key={genre}
                                     sx={{
+                                        "&:hover": {
+                                            backgroundColor: "#231F1C",
+                                        },
                                         "&:last-child td, &:last-child th": {
-                                            border: 0,
+                                            borderBottom: 0,
                                         },
                                     }}
                                 >
                                     <TableCell
-                                        sx={{
-                                            fontFamily:
-                                                "Verdana, Geneva, Tahoma, sans-serif",
-                                        }}
                                         component="th"
                                         scope="row"
+                                        sx={{
+                                            color: "#F3EDE4",
+                                            fontWeight: 500,
+                                        }}
                                     >
                                         {toTitleCase(genre)}
                                     </TableCell>
                                     <TableCell
+                                        align="right"
+                                        className="font-mono-num"
                                         sx={{
-                                            fontFamily:
-                                                "Verdana, Geneva, Tahoma, sans-serif",
+                                            color: "#E6B35A",
+                                            fontWeight: 500,
                                         }}
-                                        component="th"
-                                        scope="row"
-                                        align="center"
                                     >
                                         {mean_user_rating}
                                     </TableCell>
                                     <TableCell
+                                        align="right"
+                                        className="font-mono-num"
                                         sx={{
-                                            fontFamily:
-                                                "Verdana, Geneva, Tahoma, sans-serif",
+                                            color:
+                                                mean_rating_differential > 0
+                                                    ? "#5BC489"
+                                                    : mean_rating_differential <
+                                                      0
+                                                    ? "#E05A47"
+                                                    : "#ABA093",
                                         }}
-                                        align="center"
                                     >
-                                        {mean_rating_differential}
+                                        {mean_rating_differential > 0
+                                            ? `+${mean_rating_differential}`
+                                            : mean_rating_differential}
                                     </TableCell>
                                 </TableRow>
                             )
@@ -224,9 +218,9 @@ const GenreStatsTable = ({ statistics }: GenreStatsTableProps) => {
                 </Table>
             </TableContainer>
             {missingGenres.length > 0 && (
-                <aside className="mx-4 my-4 text-center">
-                    No films rated from following genres:{" "}
-                    {missingGenres.join(", ")}.
+                <aside className="mt-3 text-center text-xs text-[#786E64]">
+                    Unrated genres:{" "}
+                    {missingGenres.map(toTitleCase).join(", ")}.
                 </aside>
             )}
         </div>

@@ -44,15 +44,17 @@ const ExportDistribution = ({
         };
     }, []);
     const style = {
-        position: "absolute",
+        position: "absolute" as const,
         top: "50%",
         left: "50%",
         transform: "translate(-50%, -50%)",
         width: modalWidth,
-        bgcolor: "background.paper",
-        border: "2px solid #000",
-        boxShadow: 24,
+        bgcolor: "#1C1917",
+        border: "1px solid #3D3630",
+        borderRadius: "14px",
+        boxShadow: "0 24px 64px rgba(0, 0, 0, 0.72)",
         p: 4,
+        outline: "none",
     };
 
     const distributionRef = useRef<HTMLDivElement | null>(null);
@@ -75,7 +77,7 @@ const ExportDistribution = ({
             try {
                 const dataUrl = await toPng(distributionRef.current, {
                     cacheBust: true,
-                    backgroundColor: "#fff",
+                    backgroundColor: "#141210",
                 });
 
                 if (isMobile) {
@@ -138,27 +140,23 @@ const ExportDistribution = ({
                 >
                     <div
                         ref={distributionRef}
-                        className="p-2"
+                        className="p-6 bg-[#141210] text-[#F3EDE4]"
                         style={{
-                            width: "600px",
-                            minWidth: "600px",
-                            maxWidth: "600px",
+                            width: "640px",
+                            minWidth: "640px",
+                            maxWidth: "640px",
                         }}
                     >
                         <div className="mx-auto" id="distribution-chart">
-                            <h3 className="w-fit mx-auto text-md md:text-lg">
-                                {`${currentUser}'s Rating Distribution`}
+                            <h3 className="font-editorial text-xl text-[#F3EDE4] mb-2">
+                                {`@${currentUser}'s Rating Distribution`}
                             </h3>
                             <DistributionChart data={distribution} />
                         </div>
 
-                        <div className="flex justify-between">
-                            <h1 className="text-palette-darkbrown">
-                                https://recommendations.victorverma.com
-                            </h1>
-                            <h1 className="text-palette-darkbrown">
-                                {generatedDatetime}
-                            </h1>
+                        <div className="mt-3 pt-3 border-t border-[#302B26] flex justify-between text-xs text-[#786E64] font-mono-num">
+                            <span>RECLET · Letterboxd Curator</span>
+                            <span>{generatedDatetime}</span>
                         </div>
                     </div>
                 </div>
@@ -172,21 +170,26 @@ const ExportDistribution = ({
                 slotProps={{
                     backdrop: {
                         sx: {
-                            backdropFilter: "blur(10px)",
+                            backgroundColor: "rgba(10, 9, 8, 0.75)",
+                            backdropFilter: "blur(6px)",
                         },
                     },
                 }}
             >
                 <Box sx={style}>
+                    <p className="text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#ABA093] text-center mb-4">
+                        Rendering chart export...
+                    </p>
                     <LinearIndeterminate />
                 </Box>
             </Modal>
 
             <button
+                type="button"
                 onClick={handleDownloadDistribution}
-                className="block mx-auto p-2 rounded-md hover:shadow-md bg-gray-200 hover:bg-palette-lightbrown"
+                className="px-3.5 py-1.5 text-xs font-medium rounded-lg border border-[#302B26] bg-[#221E1B] text-[#ABA093] hover:border-[#E05A47]/70 hover:text-[#F3EDE4] transition-colors cursor-pointer"
             >
-                Share Distribution
+                Share Chart PNG
             </button>
         </>
     );

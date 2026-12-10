@@ -1,0 +1,11 @@
+username,mean_user_rating,mean_letterboxd_rating,mean_letterboxd_rating_count
+sample_user_1,3.45,3.52,180000
+sample_user_2,3.10,3.40,420000
+sample_user_3,3.85,3.78,260000
+sample_user_4,3.62,3.48,510000
+sample_user_5,2.95,3.35,740000
+sample_user_6,4.05,3.88,120000
+sample_user_7,3.30,3.44,610000
+sample_user_8,3.72,3.65,330000
+sample_user_9,3.50,3.58,890000
+sample_user_10,3.90,3.82,95000

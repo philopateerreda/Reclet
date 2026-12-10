@@ -7,9 +7,6 @@ import { enqueueSnackbar } from "notistack";
 import CompatibilityDisplay from "../components/Displays/CompatibilityDisplay";
 import LinearIndeterminate from "../components/LinearIndeterminate";
 import PageTitle from "../components/Layout/PageTitle";
-import SquareAd from "../components/Ads/SquareAd";
-
-import useIsScreenLg from "../hooks/useIsScreenLg";
 
 import { validateSingleUsername } from "../Utils";
 
@@ -42,7 +39,6 @@ const isQueryEqual = (
 };
 
 const Compatibility = () => {
-    const isScreenLg = useIsScreenLg();
     const [previousQuery, setPreviousQuery] = useState<CompatibilityQuery>({
         username_1: "",
         username_2: "",
@@ -67,12 +63,10 @@ const Compatibility = () => {
         setGettingCompatibility(true);
         setCompatibility(null);
         try {
-            // console.log(currentQuery);
             const response = await axios.post(
                 `${backend}/api/get-compatibility`,
                 { currentQuery },
             );
-            // console.log(response.data.data);
             setCompatibility(response.data.data);
             setPreviousQuery(currentQuery);
         } catch (error: unknown) {
@@ -134,80 +128,107 @@ const Compatibility = () => {
     const onError = (errors: FieldErrors<CompatibilityFormValues>) => {
         console.log("Form errors", errors);
     };
+
+    const canSubmit =
+        !gettingCompatibility &&
+        watchUsername1.trim() !== "" &&
+        watchUsername2.trim() !== "";
+
     return (
-        <div className="flex gap-4">
-            {isScreenLg && (
-                <div className="w-[250px]">
-                    <SquareAd />
-                </div>
-            )}
-            <div className="lg:w-[700px] mx-auto">
-                <Helmet>
-                    <title>Letterboxd Profile Compatibility</title>
-                    <link
-                        rel="canonical"
-                        href="https://recommendations.victorverma.com/compatibility"
-                    />
-                </Helmet>
+        <div className="w-full">
+            <Helmet>
+                <title>Reclet — Double Feature Compatibility</title>
+            </Helmet>
 
-                <PageTitle title="Letterboxd Profile Compatibility" />
+            <PageTitle
+                kicker="04 · Double Feature"
+                title="Taste Compatibility"
+                subtitle="Compare two Letterboxd profiles side by side to uncover shared favorites, polarizing splits, era overlap, and genre alignment."
+            />
 
-                {!gettingCompatibility && (
-                    <form
-                        className="w-fit mx-auto mt-10 flex flex-col space-y-4"
-                        onSubmit={handleSubmit(onSubmit, onError)}
-                        noValidate
-                    >
+            {/* Dual Command Bar */}
+            <div className="bg-[#1C1917] border border-[#302B26] rounded-2xl p-5 sm:p-6">
+                <form
+                    className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr_auto] items-end gap-3.5"
+                    onSubmit={handleSubmit(onSubmit, onError)}
+                    noValidate
+                >
+                    <div className="flex flex-col gap-1.5">
                         <label
-                            className="text-center text-xl text-palette-darkbrown"
+                            className="flex items-center gap-2 text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#ABA093]"
                             htmlFor="username1"
                         >
-                            Enter Letterboxd Usernames
+                            <span className="w-2 h-2 rounded-full bg-[#E05A47]" />
+                            Profile One
                         </label>
-                        <div className="form-control flex flex-col align-center">
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-sm font-mono-num text-[#786E64] select-none">
+                                @
+                            </span>
                             <input
-                                disabled={true}
-                                className="w-64 sm:w-96 mx-auto p-1 text-center rounded-md bg-gray-200"
+                                id="username1"
+                                className="w-full pl-8 pr-4 py-3 text-sm rounded-xl bg-[#25211E] border border-[#302B26] text-[#F3EDE4] placeholder-[#786E64] focus:outline-none focus:border-[#E05A47] transition-colors"
                                 type="text"
-                                placeholder={"First username"}
+                                placeholder="First username"
+                                disabled={gettingCompatibility}
                                 {...register("username1")}
                             />
                         </div>
-                        <div className="form-control flex flex-col align-center">
+                    </div>
+
+                    <div className="hidden md:flex items-center justify-center pb-3 px-1">
+                        <span className="text-xs font-mono-num uppercase tracking-[0.16em] text-[#786E64]">
+                            vs
+                        </span>
+                    </div>
+
+                    <div className="flex flex-col gap-1.5">
+                        <label
+                            className="flex items-center gap-2 text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#ABA093]"
+                            htmlFor="username2"
+                        >
+                            <span className="w-2 h-2 rounded-full bg-[#5BC489]" />
+                            Profile Two
+                        </label>
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-sm font-mono-num text-[#786E64] select-none">
+                                @
+                            </span>
                             <input
-                                disabled={true}
-                                className="w-64 sm:w-96 mx-auto p-1 text-center rounded-md bg-gray-200"
+                                id="username2"
+                                className="w-full pl-8 pr-4 py-3 text-sm rounded-xl bg-[#25211E] border border-[#302B26] text-[#F3EDE4] placeholder-[#786E64] focus:outline-none focus:border-[#5BC489] transition-colors"
                                 type="text"
-                                placeholder={"Second username"}
+                                placeholder="Second username"
+                                disabled={gettingCompatibility}
                                 {...register("username2")}
                             />
                         </div>
+                    </div>
 
-                        {watchUsername1.trim() !== "" &&
-                            watchUsername2.trim() !== "" && (
-                                <button className="block mx-auto p-2 rounded-md hover:shadow-md bg-gray-200 hover:bg-palette-lightbrown">
-                                    Get Compatibility
-                                </button>
-                            )}
-                    </form>
-                )}
+                    <button
+                        type="submit"
+                        disabled={!canSubmit}
+                        className="px-6 py-3 rounded-xl text-sm font-semibold bg-[#E05A47] text-[#141210] hover:bg-[#EE6C59] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                    >
+                        {gettingCompatibility ? "Comparing..." : "Compare"}
+                    </button>
+                </form>
+            </div>
 
-                {gettingCompatibility && (
-                    <div className="w-fit mx-auto">
-                        <p className="mx-auto my-8 sm:text-xl text-palette-darkbrown">
-                            Calculating compatibility...
-                        </p>
+            {gettingCompatibility && (
+                <div className="max-w-md mx-auto my-16 flex flex-col items-center gap-4">
+                    <p className="text-xs font-mono-num uppercase tracking-[0.14em] text-[#ABA093]">
+                        Calculating taste compatibility...
+                    </p>
+                    <div className="w-full">
                         <LinearIndeterminate />
                     </div>
-                )}
+                </div>
+            )}
 
-                {!gettingCompatibility && compatibility && (
+            {!gettingCompatibility && compatibility && (
+                <div className="mt-10">
                     <CompatibilityDisplay compatibility={compatibility} />
-                )}
-            </div>
-            {isScreenLg && (
-                <div className="w-[250px]">
-                    <SquareAd />
                 </div>
             )}
         </div>

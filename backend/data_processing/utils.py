@@ -1,28 +1,70 @@
 import aiohttp
 from dotenv import load_dotenv
-from flask import current_app
+from flask import current_app, has_app_context
 import json
 import os
 import pandas as pd
 import sys
 from typing import Dict, Sequence, Tuple
-from upstash_redis import Redis
+try:
+    from upstash_redis import Redis
+except ImportError:
+    Redis = None
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
 
 from data_processing import database
+from data_processing.local_data import is_local_mode, load_local_user_ratings
 from data_processing.scrape_user_ratings import get_user_ratings
 from infra.custom_exceptions import UserProfileException
 
 load_dotenv()
 
+
+class _InMemoryRedis:
+    """Lightweight in-memory cache fallback when Upstash Redis is not configured."""
+
+    def __init__(self) -> None:
+        self._store: Dict[str, str] = {}
+
+    def get(self, key: str) -> str | None:
+        return self._store.get(key)
+
+    def set(self, key: str, value: str, ex: int | None = None) -> bool:
+        self._store[key] = value
+        return True
+
+    def delete(self, *keys: str) -> None:
+        for key in keys:
+            self._store.pop(key, None)
+
+
+def clear_user_cache(username: str) -> None:
+    """Clears cached ratings and watchlist entries for a username."""
+    variants = {username, username.lower()}
+    keys = []
+    for u in variants:
+        keys.extend(
+            [
+                f"user_df:{u}",
+                f"test:user_df:{u}",
+                f"user_watchlist:{u}",
+                f"test:user_watchlist:{u}",
+            ]
+        )
+    try:
+        redis.delete(*keys)
+    except Exception as e:
+        print(f"Failed to clear cache for {username}: {e}", file=sys.stderr)
+
+
 # Connects to Upstash Redis
 redis_url = os.getenv("UPSTASH_REDIS_REST_URL", None)
 redis_token = os.getenv("UPSTASH_REDIS_REST_TOKEN", None)
 
-if not redis_url or not redis_token:
-    print("Missing Redis credentials", file=sys.stderr)
+if is_local_mode() or not redis_url or not redis_token or Redis is None:
+    redis = _InMemoryRedis()
 else:
     redis = Redis(
         url=redis_url,
@@ -131,14 +173,19 @@ async def get_user_dataframe(
     """
     # Gets and processes the user data
     try:
-        async with aiohttp.ClientSession() as session:
-            user_df, _ = await get_user_ratings(
-                user=user,
-                session=session,
-                exclude_liked=True,
-                verbose=False,
-                update_urls=update_urls,
+        if is_local_mode():
+            user_df, _ = load_local_user_ratings(
+                user=user, movie_data=movie_data, exclude_liked=True
             )
+        else:
+            async with aiohttp.ClientSession() as session:
+                user_df, _ = await get_user_ratings(
+                    user=user,
+                    session=session,
+                    exclude_liked=True,
+                    verbose=False,
+                    update_urls=update_urls,
+                )
 
         processed_user_df = user_df.merge(
             movie_data, how="left", on=["movie_id", "url"]
@@ -166,7 +213,8 @@ async def get_processed_user_df(
     movie_data = database.get_movie_data()
 
     # Loads processed user df and unrated movies
-    if current_app.config.get("TESTING"):
+    is_testing = has_app_context() and current_app.config.get("TESTING")
+    if is_testing:
         cache_key = f"test:user_df:{user}"
     else:
         cache_key = f"user_df:{user}"
@@ -177,14 +225,19 @@ async def get_processed_user_df(
         user_df = pd.DataFrame(user_df)
     else:
         try:
-            async with aiohttp.ClientSession() as session:
-                user_df, unrated = await get_user_ratings(
-                    user=user,
-                    session=session,
-                    exclude_liked=True,
-                    verbose=False,
-                    update_urls=update_urls,
+            if is_local_mode():
+                user_df, unrated = load_local_user_ratings(
+                    user=user, movie_data=movie_data, exclude_liked=True
                 )
+            else:
+                async with aiohttp.ClientSession() as session:
+                    user_df, unrated = await get_user_ratings(
+                        user=user,
+                        session=session,
+                        exclude_liked=True,
+                        verbose=False,
+                        update_urls=update_urls,
+                    )
         except UserProfileException as e:
             print(e, file=sys.stderr)
             raise e

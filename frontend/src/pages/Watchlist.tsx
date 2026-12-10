@@ -2,37 +2,21 @@ import { Helmet } from "react-helmet-async";
 
 import PageTitle from "../components/Layout/PageTitle";
 import Picks from "../components/Picks";
-import SquareAd from "../components/Ads/SquareAd";
-
-import useIsScreenLg from "../hooks/useIsScreenLg";
 
 const Watchlist = () => {
-    const isScreenLg = useIsScreenLg();
     return (
-        <div>
+        <div className="w-full">
             <Helmet>
-                <title>Letterboxd Watchlist Picker</title>
-                <link
-                    rel="canonical"
-                    href="https://recommendations.victorverma.com/watchlist-picker"
-                />
+                <title>Reclet — Watchlist Roulette</title>
             </Helmet>
 
-            <PageTitle title="Letterboxd Watchlist Picker" />
+            <PageTitle
+                kicker="02 · Watchlist Roulette"
+                title="Tonight's Watchlist"
+                subtitle="End decision fatigue. Draw random picks or taste-ranked recommendations straight from one or more Letterboxd watchlists."
+            />
 
-            <div className="mt-4 flex gap-4 justify-around">
-                {isScreenLg && (
-                    <div className="w-[250px]">
-                        <SquareAd />
-                    </div>
-                )}
-                <Picks />
-                {isScreenLg && (
-                    <div className="w-[250px]">
-                        <SquareAd />
-                    </div>
-                )}
-            </div>
+            <Picks />
         </div>
     );
 };

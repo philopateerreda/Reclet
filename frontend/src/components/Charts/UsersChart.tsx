@@ -4,6 +4,7 @@ import {
     LineChart,
     Label,
     ResponsiveContainer,
+    Tooltip,
     XAxis,
     YAxis,
 } from "recharts";
@@ -16,21 +17,16 @@ interface UsersChartProps {
 
 const UsersChart = ({ data }: UsersChartProps) => {
     return (
-        <ResponsiveContainer width="100%" aspect={2}>
+        <ResponsiveContainer width="100%" aspect={1.8}>
             <LineChart
                 data={data}
-                margin={{ top: 20, right: 50, left: 50, bottom: 20 }}
+                margin={{ top: 12, right: 20, left: 20, bottom: 24 }}
             >
-                <Line
-                    type="monotone"
-                    dataKey="num_users"
-                    stroke="#7f5539"
-                    strokeWidth={2}
-                    dot={false}
-                />
-                <CartesianGrid stroke="#ccc" strokeDasharray="3 3" />
+                <CartesianGrid stroke="#2C2722" strokeDasharray="3 3" />
                 <XAxis
                     dataKey="date"
+                    stroke="#3A332D"
+                    tick={{ fontSize: 11, fill: "#ABA093" }}
                     tickFormatter={(date: string) =>
                         `${parseInt(date.split("-")[1], 10)}/${parseInt(
                             date.split("-")[2],
@@ -40,11 +36,45 @@ const UsersChart = ({ data }: UsersChartProps) => {
                     interval="preserveStartEnd"
                     minTickGap={50}
                 >
-                    <Label value="Date" offset={0} position="bottom" />
+                    <Label
+                        value="Date"
+                        offset={-10}
+                        position="insideBottom"
+                        fill="#786E64"
+                        fontSize={11}
+                    />
                 </XAxis>
-                <YAxis>
-                    <Label value="Users" offset={0} position="left" />
+                <YAxis
+                    stroke="#3A332D"
+                    tick={{ fontSize: 11, fill: "#ABA093" }}
+                >
+                    <Label
+                        value="Users"
+                        offset={4}
+                        position="insideLeft"
+                        angle={-90}
+                        fill="#786E64"
+                        fontSize={11}
+                    />
                 </YAxis>
+                <Tooltip
+                    contentStyle={{
+                        backgroundColor: "#1C1917",
+                        border: "1px solid #3D3630",
+                        borderRadius: "10px",
+                        color: "#F3EDE4",
+                        fontSize: "12px",
+                    }}
+                    labelStyle={{ color: "#ABA093" }}
+                />
+                <Line
+                    type="monotone"
+                    dataKey="num_users"
+                    name="Unique Users"
+                    stroke="#E05A47"
+                    strokeWidth={2.2}
+                    dot={false}
+                />
             </LineChart>
         </ResponsiveContainer>
     );

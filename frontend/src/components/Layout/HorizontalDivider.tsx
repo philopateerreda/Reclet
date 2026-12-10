@@ -7,10 +7,10 @@ const HorizontalDivider = ({ color }: HorizontalDividerProps) => {
         <hr
             className={`h-px border-0 ${
                 color === "darkbrown"
-                    ? "bg-palette-darkbrown"
+                    ? "bg-[#3A332D]"
                     : color === "brown"
-                    ? "bg-palette-brown"
-                    : "bg-palette-lightbrown"
+                    ? "bg-[#302B26]"
+                    : "bg-[#26221E]"
             }`}
         />
     );

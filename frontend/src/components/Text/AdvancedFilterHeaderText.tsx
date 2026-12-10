@@ -14,22 +14,27 @@ const AdvancedFilterHeaderText = ({
     const [showDefinition, setShowDefinition] = useState(false);
     return (
         <>
-            <div className="flex justify-center">
-                <h6 className="w-fit my-auto text-lg sm:text-xl">{title}</h6>
-                <IconButton onClick={() => setShowDefinition(!showDefinition)}>
-                    <InfoOutlinedIcon
-                        color={showDefinition ? "action" : "primary"}
-                        fontSize="small"
-                    />
+            <div className="flex items-center justify-between mb-1.5">
+                <h6 className="text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#ABA093]">
+                    {title}
+                </h6>
+                <IconButton
+                    size="small"
+                    onClick={() => setShowDefinition(!showDefinition)}
+                    sx={{
+                        padding: "2px",
+                        color: showDefinition ? "#E05A47" : "#786E64",
+                        "&:hover": { color: "#E05A47" },
+                    }}
+                >
+                    <InfoOutlinedIcon sx={{ fontSize: 15 }} />
                 </IconButton>
             </div>
-            <p
-                className={`${
-                    !showDefinition && "hidden"
-                } mb-2 p-2 text-xs rounded-md bg-gray-200`}
-            >
-                {definition}
-            </p>
+            {showDefinition && (
+                <p className="mb-2.5 p-2.5 text-xs leading-relaxed rounded-lg bg-[#221E1B] border border-[#302B26] text-[#ABA093]">
+                    {definition}
+                </p>
+            )}
         </>
     );
 };

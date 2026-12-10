@@ -3,15 +3,29 @@ from dotenv import load_dotenv
 from functools import lru_cache
 import io
 import os
-import pandas as pd
-import psycopg2
-from supabase import create_client, Client
 import sys
 from tqdm import tqdm
 from typing import Any, Dict, Sequence, Tuple
+import pandas as pd
+try:
+    import psycopg2
+except ImportError:
+    psycopg2 = None
+try:
+    from supabase import create_client, Client
+except ImportError:
+    create_client = None
+    Client = Any
 
 project_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.append(project_root)
+
+from data_processing.local_data import (
+    is_local_mode,
+    list_local_users,
+    load_local_movie_data,
+    load_local_user_statistics,
+)
 
 
 load_dotenv()
@@ -19,12 +33,14 @@ load_dotenv()
 SUPABASE_MAX_ROWS = 100000
 
 # Initializes Supabase
-try:
-    supabase_url = os.environ["SUPABASE_URL"]
-    supabase_key = os.environ["SUPABASE_KEY"]
-    supabase: Client = create_client(supabase_url, supabase_key)
-except:
-    print("Failed to connect to Supabase", file=sys.stderr)
+supabase = None
+if not is_local_mode() and create_client is not None:
+    try:
+        supabase_url = os.environ["SUPABASE_URL"]
+        supabase_key = os.environ["SUPABASE_KEY"]
+        supabase: Client = create_client(supabase_url, supabase_key)
+    except Exception:
+        print("Failed to connect to Supabase", file=sys.stderr)
 
 
 def get_table_size(table_name: str) -> int:
@@ -44,6 +60,9 @@ def get_user_list() -> Sequence[str]:
     """
     Gets list of all users from database.
     """
+    if is_local_mode():
+        return list_local_users()
+
     try:
         users, _ = supabase.table("users").select("username").execute()
 
@@ -86,6 +105,9 @@ def update_user_log(user: str) -> None:
     """
     Logs user in database.
     """
+    if is_local_mode():
+        return None
+
     try:
         user_log, _ = supabase.table("users").select("*").eq("username", user).execute()
         supabase.table("users").upsert(
@@ -109,6 +131,9 @@ def update_many_user_logs(users: Sequence[str]) -> None:
     """
     Logs many users in database.
     """
+    if is_local_mode():
+        return None
+
     try:
         user_logs, _ = (
             supabase.table("users").select("*").in_("username", users).execute()
@@ -280,6 +305,9 @@ def update_movie_urls(urls_df: pd.DataFrame) -> None:
     """
     Updates movie urls in database.
     """
+    if is_local_mode():
+        return None
+
     try:
         url_records = urls_df.to_dict(orient="records")
         supabase.table("movie_urls").upsert(url_records).execute()
@@ -289,11 +317,22 @@ def update_movie_urls(urls_df: pd.DataFrame) -> None:
 
 
 @lru_cache(maxsize=1)
+def _get_local_movie_data_df() -> pd.DataFrame:
+    """
+    Loads and caches the local movie metadata DataFrame for fast slicing.
+    """
+    return load_local_movie_data()
+
+
+@lru_cache(maxsize=1)
 def get_movie_data_cached() -> Tuple:
     """
     Gets movie data from cache or database.
     """
     from data_processing.utils import GENRES
+
+    if is_local_mode():
+        return tuple(_get_local_movie_data_df().to_dict("records"))
 
     try:
         # Connects directly to Postgres
@@ -332,6 +371,8 @@ def get_movie_data() -> pd.DataFrame:
     """
     Gets movie data.
     """
+    if is_local_mode():
+        return _get_local_movie_data_df().copy()
     return pd.DataFrame.from_records(get_movie_data_cached())
 
 
@@ -371,6 +412,9 @@ def get_all_user_statistics() -> pd.DataFrame:
     """
     Gets all user statistics from database.
     """
+    if is_local_mode():
+        return load_local_user_statistics()
+
     try:
         statistics, _ = supabase.table("user_statistics").select("*").execute()
 
@@ -384,6 +428,9 @@ def update_user_statistics(user: str, user_stats: Dict[str, Any]) -> None:
     """
     Updates a user's statistics in database.
     """
+    if is_local_mode():
+        return None
+
     try:
         supabase.table("user_statistics").upsert(
             {
@@ -477,6 +524,9 @@ def get_application_metrics() -> Sequence[Dict[str, Any]]:
     """
     Gets application metrics from database.
     """
+    if is_local_mode():
+        return []
+
     try:
         metrics, _ = (
             supabase.table("application_metrics").select("*").order("date").execute()

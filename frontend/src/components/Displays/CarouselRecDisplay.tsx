@@ -12,7 +12,7 @@ import { RecommendationResponse } from "../../types/RecommendationsTypes";
 const responsive = {
     large: {
         breakpoint: { max: 3000, min: 1280 },
-        items: 3,
+        items: 4,
         slidesToSlide: 3,
     },
 };
@@ -26,7 +26,7 @@ interface CarouselRecDisplayProps {
 
 const CarouselRecDisplay = ({ recommendations }: CarouselRecDisplayProps) => {
     return (
-        <div className="relative h-fit w-full mx-auto flex flex-col align-middle rounded-b-lg bg-palette-lightbrown">
+        <div className="relative h-fit w-full mx-auto flex flex-col rounded-2xl border border-[#302B26] bg-[#181513] overflow-hidden">
             <Carousel
                 swipeable={false}
                 draggable={false}
@@ -38,17 +38,17 @@ const CarouselRecDisplay = ({ recommendations }: CarouselRecDisplayProps) => {
                 infinite={true}
                 autoPlay={false}
                 rewindWithAnimation={true}
-                customTransition="transform 1500ms ease-in-out"
-                containerClass="carousel-container relative pt-2 pb-12 rounded-b-lg"
-                itemClass="px-4"
-                dotListClass="absolute bottom-0 left-1/2 -translate-x-1/2 h-fit w-fit my-2 text-xs flex justify-center"
+                customTransition="transform 850ms cubic-bezier(0.22, 1, 0.36, 1)"
+                containerClass="carousel-container relative pt-7 pb-12"
+                itemClass="px-2"
+                dotListClass="absolute bottom-2.5 left-1/2 -translate-x-1/2 h-fit w-fit my-2 text-xs flex justify-center"
             >
                 {recommendations.map((rec) => (
                     <CarouselMovieCard key={rec.url} recommendation={rec} />
                 ))}
             </Carousel>
-            <div className="pointer-events-none absolute left-0 top-0 h-full w-16 bg-gradient-to-r from-palette-lightbrown to-transparent" />
-            <div className="pointer-events-none absolute right-0 top-0 h-full w-16 bg-gradient-to-l from-palette-lightbrown to-transparent" />
+            <div className="pointer-events-none absolute left-0 top-0 h-full w-20 bg-gradient-to-r from-[#181513] to-transparent" />
+            <div className="pointer-events-none absolute right-0 top-0 h-full w-20 bg-gradient-to-l from-[#181513] to-transparent" />
         </div>
     );
 };

@@ -2,38 +2,21 @@ import { Helmet } from "react-helmet-async";
 
 import PageTitle from "../components/Layout/PageTitle";
 import Recommendation from "../components/Recommendation";
-import SquareAd from "../components/Ads/SquareAd";
-
-import useIsScreenLg from "../hooks/useIsScreenLg";
 
 const Home = () => {
-    const isScreenLg = useIsScreenLg();
-
     return (
-        <div className="my-2">
+        <div className="w-full">
             <Helmet>
-                <title>Letterboxd Movie Recommendations</title>
-                <link
-                    rel="canonical"
-                    href="https://recommendations.victorverma.com/"
-                />
+                <title>Reclet — Letterboxd Movie Recommendations</title>
             </Helmet>
 
-            <PageTitle title="Letterboxd Movie Recommendations" />
+            <PageTitle
+                kicker="01 · Film Curator"
+                title="What's on the screen tonight?"
+                subtitle="Curated recommendations, natural-language discovery, and rating predictions built from your Letterboxd taste."
+            />
 
-            <div className="mt-4 flex gap-4 justify-around">
-                {isScreenLg && (
-                    <div className="w-[250px]">
-                        <SquareAd />
-                    </div>
-                )}
-                <Recommendation />
-                {isScreenLg && (
-                    <div className="w-[250px]">
-                        <SquareAd />
-                    </div>
-                )}
-            </div>
+            <Recommendation />
         </div>
     );
 };

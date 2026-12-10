@@ -17,15 +17,15 @@ const CycleText = ({ texts, cycleTime }: CycleTextProps) => {
     }, [texts.length, cycleTime]);
 
     return (
-        <div className="w-full flex justify-center items-center relative">
+        <div className="w-full h-7 flex items-center relative">
             <AnimatePresence mode="wait">
                 <motion.p
                     key={currentIndex}
-                    initial={{ opacity: 0, y: 20 }}
+                    initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -20 }}
-                    transition={{ duration: 0.6 }}
-                    className="max-w-3/5 sm:max-w-4/5 text-md sm:text-lg absolute"
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.4 }}
+                    className="text-sm text-[#ABA093] italic font-editorial tracking-wide absolute"
                 >
                     {texts[currentIndex]}
                 </motion.p>

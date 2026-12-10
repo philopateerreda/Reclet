@@ -38,10 +38,15 @@ const ExportLetterboxdCSV = ({ data, filename }: ExportLetterboxdCSVProps) => {
     };
     return (
         <div>
-            <CSVLink data={formatCSV(data)} filename={filename}>
-                <Tooltip title="Download">
-                    <DownloadIcon className="text-palette-darkbrown" />
+            <CSVLink
+                data={formatCSV(data)}
+                filename={filename}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#302B26] bg-[#221E1B] text-xs font-medium text-[#ABA093] hover:text-[#F3EDE4] hover:border-[#463F38] transition-colors"
+            >
+                <Tooltip title="Export Letterboxd CSV">
+                    <DownloadIcon sx={{ fontSize: 16 }} />
                 </Tooltip>
+                <span className="hidden sm:inline">CSV</span>
             </CSVLink>
         </div>
     );

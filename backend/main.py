@@ -25,7 +25,9 @@ from data_processing.calculate_user_statistics import (
     get_user_statistics,
 )
 from data_processing.compatibility import determine_compatibility
+from data_processing.local_data import save_uploaded_letterboxd_zip
 from data_processing.utils import (
+    clear_user_cache,
     get_user_dataframe,
 )
 from data_processing.watchlist_picks import get_user_watchlist_picks
@@ -160,6 +162,45 @@ def users() -> tuple[Response, int]:
     except Exception as e:
         print(e, file=sys.stderr)
         abort(code=500, description="Failed to load user list")
+
+
+@app.route("/api/upload-letterboxd-zip", methods=["POST"])
+def upload_letterboxd_zip() -> tuple[Response, int]:
+    """
+    Uploads and unpacks a Letterboxd export .zip archive for local analysis.
+    """
+    if "file" not in request.files:
+        abort(code=400, description="Missing Letterboxd .zip file")
+
+    file = request.files["file"]
+    if not file or not file.filename:
+        abort(code=400, description="Missing Letterboxd .zip file")
+
+    try:
+        movie_data = database.get_movie_data()
+        result = save_uploaded_letterboxd_zip(
+            file.stream,
+            filename=file.filename,
+            movie_data=movie_data,
+        )
+        clear_user_cache(result["username"])
+    except ValueError as e:
+        abort(code=400, description=str(e))
+    except UserProfileException as e:
+        abort(code=400, description=e.message)
+    except Exception as e:
+        print(e, file=sys.stderr)
+        abort(code=500, description="Failed to process Letterboxd zip archive")
+
+    response_body = {
+        "data": result,
+        "success": True,
+        "message": (
+            f"Loaded {result['username']}'s Letterboxd archive "
+            f"({result['rated_matched']} matched ratings)"
+        ),
+    }
+    return jsonify(response_body), 200
 
 
 @app.route("/api/get-recommendations", methods=["POST"])
@@ -699,7 +740,7 @@ async def get_frequently_asked_questions() -> tuple[Response, int]:
     Gets frequently asked questions.
     """
     try:
-        with open("data/faq.json", "r") as f:
+        with open(os.path.join(project_root, "data", "faq.json"), "r") as f:
             faq = json.load(f)
 
         response_body = {
@@ -740,7 +781,7 @@ async def get_release_notes() -> tuple[Response, int]:
     Gets release notes.
     """
     try:
-        with open("data/release_notes.json", "r") as f:
+        with open(os.path.join(project_root, "data", "release_notes.json"), "r") as f:
             notes = json.load(f)
 
         response_body = {

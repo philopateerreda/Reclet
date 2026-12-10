@@ -10,6 +10,8 @@ export type RecommendationResponse = {
     release_year: number;
     predicted_rating: number;
     url: string;
+    runtime?: number;
+    content_type?: string;
 };
 
 export type RecommendationFilterQuery = {

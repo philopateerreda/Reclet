@@ -12,7 +12,7 @@ import {
 
 import useIsScreenSm from "../../hooks/useIsScreenSm";
 
-const COLORS = ["#7f5539", "#e6ccb2"];
+const COLORS = ["#E05A47", "#5BC489"];
 
 interface ErasLineChartProps {
     data: Record<string, Record<number, number>>;
@@ -39,44 +39,80 @@ const ErasLineChart = ({ data }: ErasLineChartProps) => {
     });
 
     return (
-        <div className="w-full flex flex-col">
-            <h3 className="w-fit mx-auto text-lg sm:text-xl">
-                Era Preferences
-            </h3>
+        <div className="w-full flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+                <h3 className="font-editorial text-xl text-[#F3EDE4]">
+                    Era Trajectory
+                </h3>
+                <span className="text-[10px] font-mono-num uppercase tracking-[0.12em] text-[#786E64]">
+                    Avg rating / decade
+                </span>
+            </div>
             <ResponsiveContainer width="100%" aspect={1.5}>
-                <LineChart data={chartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
+                <LineChart
+                    data={chartData}
+                    margin={{ top: 8, right: 16, left: 4, bottom: 8 }}
+                >
+                    <CartesianGrid stroke="#2C2722" strokeDasharray="3 3" />
                     <XAxis
                         dataKey="era"
                         type="category"
-                        tick={{ fontSize: isScreenSm ? 12 : 10 }}
+                        stroke="#3A332D"
+                        tick={{
+                            fontSize: isScreenSm ? 11 : 10,
+                            fill: "#ABA093",
+                        }}
                         domain={["dataMin", "dataMax"]}
                     />
                     <YAxis
                         domain={[0, 5]}
-                        tick={{ fontSize: isScreenSm ? 12 : 10 }}
+                        stroke="#3A332D"
+                        tick={{
+                            fontSize: isScreenSm ? 11 : 10,
+                            fill: "#ABA093",
+                        }}
                     >
                         <Label
-                            value="Average Rating"
+                            value="Rating"
                             position="insideLeft"
                             offset={10}
                             angle={-90}
                             style={{
                                 textAnchor: "middle",
-                                fontSize: isScreenSm ? 16 : 12,
+                                fontSize: 11,
+                                fill: "#786E64",
                             }}
                         />
                     </YAxis>
-                    <Tooltip />
-                    <Legend wrapperStyle={{ fontSize: isScreenSm ? 16 : 12 }} />
+                    <Tooltip
+                        contentStyle={{
+                            backgroundColor: "#1C1917",
+                            border: "1px solid #3D3630",
+                            borderRadius: "10px",
+                            color: "#F3EDE4",
+                            fontSize: "12px",
+                        }}
+                        labelStyle={{ color: "#ABA093", marginBottom: "4px" }}
+                    />
+                    <Legend
+                        wrapperStyle={{
+                            fontSize: isScreenSm ? 12 : 11,
+                            paddingTop: "8px",
+                        }}
+                    />
                     {users.map((user, i) => (
                         <Line
                             key={user}
                             type="monotone"
                             dataKey={user}
                             stroke={COLORS[i % COLORS.length]}
-                            strokeWidth={2}
-                            dot={{ r: 3 }}
+                            strokeWidth={2.2}
+                            dot={{
+                                r: 3,
+                                strokeWidth: 0,
+                                fill: COLORS[i % COLORS.length],
+                            }}
+                            activeDot={{ r: 5 }}
                         />
                     ))}
                 </LineChart>

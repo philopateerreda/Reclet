@@ -41,49 +41,57 @@ const MoviePredict = () => {
     };
 
     return (
-        <div className="w-fit mt-8 m-auto flex flex-col gap-2">
-            <div className="flex justify-center">
-                <h6 className="w-fit my-auto text-xl">Prediction</h6>
-                <DefinitionModal
-                    title={"Prediction"}
-                    definition="The user inputs the Letterboxd URLs of the movies for which they want to receive a predicted rating. Check the recommendations section of the FAQ to learn how to get the Letterboxd URL in the app. Note that newly released movies may not be immediately available."
-                />
+        <div className="w-full flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1">
+                    <span className="text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#ABA093]">
+                        Letterboxd Film URLs ({state.predictionList.length}/10)
+                    </span>
+                    <DefinitionModal
+                        title="Rating Prediction"
+                        definition="Paste up to 10 Letterboxd film URLs to estimate what star rating you would give each movie based on your taste profile. Newly released films may not yet be indexed."
+                    />
+                </div>
+                {state.predictionList.length < 10 && (
+                    <button
+                        type="button"
+                        onClick={handleAdd}
+                        className="px-2.5 py-1 rounded-md border border-[#302B26] bg-[#221E1B] text-xs font-medium text-[#E6B35A] hover:border-[#E6B35A]/60 transition-colors flex items-center gap-1 cursor-pointer"
+                    >
+                        <AddIcon sx={{ fontSize: 14 }} />
+                        <span>Add Film</span>
+                    </button>
+                )}
             </div>
 
-            <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {state.predictionList &&
                     state.predictionList.map((url, index) => (
-                        <div key={index} className="flex justify-center mb-2">
-                            <div className="relative w-64 sm:w-96">
-                                <input
-                                    className="w-full p-1 text-left placeholder:text-center rounded-md bg-gray-200"
-                                    type="text"
-                                    placeholder="Letterboxd URL"
-                                    value={url}
-                                    onChange={(e) =>
-                                        handleChange(index, e.target.value)
-                                    }
-                                />
-                                {index > 0 && (
-                                    <RemoveIcon
-                                        className="absolute right-1 top-1/2 -translate-y-1/2 cursor-pointer rounded-3xl hover:shadow-md bg-gray-300 hover:bg-palette-lightbrown"
-                                        fontSize="medium"
-                                        onClick={() => handleRemove(index)}
-                                    />
-                                )}
-                            </div>
+                        <div key={index} className="relative flex items-center">
+                            <span className="absolute left-3 text-[11px] font-mono-num text-[#786E64]">
+                                {String(index + 1).padStart(2, "0")}
+                            </span>
+                            <input
+                                className="w-full pl-9 pr-9 py-2.5 text-sm rounded-lg bg-[#221E1B] border border-[#302B26] text-[#F3EDE4] placeholder:text-[#786E64] focus:outline-none focus:border-[#E05A47] transition-colors"
+                                type="text"
+                                placeholder="https://letterboxd.com/film/..."
+                                value={url}
+                                onChange={(e) =>
+                                    handleChange(index, e.target.value)
+                                }
+                            />
+                            {index > 0 && (
+                                <button
+                                    type="button"
+                                    aria-label="Remove film URL"
+                                    onClick={() => handleRemove(index)}
+                                    className="absolute right-2 p-1 rounded-md text-[#786E64] hover:text-[#E05A47] hover:bg-[#2E2925] transition-colors cursor-pointer"
+                                >
+                                    <RemoveIcon sx={{ fontSize: 15 }} />
+                                </button>
+                            )}
                         </div>
                     ))}
-
-                {state.predictionList.length < 10 && (
-                    <div className="block w-fit mx-auto mt-2">
-                        <AddIcon
-                            className="rounded-3xl hover:shadow-md cursor-pointer bg-gray-200 hover:bg-palette-lightbrown"
-                            fontSize="medium"
-                            onClick={handleAdd}
-                        />
-                    </div>
-                )}
             </div>
         </div>
     );

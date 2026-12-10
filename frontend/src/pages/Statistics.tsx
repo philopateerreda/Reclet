@@ -15,9 +15,6 @@ import LinearIndeterminate from "../components/LinearIndeterminate";
 import PageTitle from "../components/Layout/PageTitle";
 import PercentilesDisplay from "../components/Displays/PercentilesDisplay";
 import StatsTable from "../components/Tables/StatsTable";
-import SquareAd from "../components/Ads/SquareAd";
-
-import useIsScreenLg from "../hooks/useIsScreenLg";
 
 import { validateSingleUsername } from "../Utils";
 
@@ -88,7 +85,6 @@ const eraDefinitions = [
 ];
 
 const Statistics = () => {
-    const isScreenLg = useIsScreenLg();
     const { enqueueSnackbar } = useSnackbar();
     const [currentUser, setCurrentUser] = useState("");
     const [statistics, setStatistics] = useState<null | StatisticsResponse>(
@@ -112,7 +108,6 @@ const Statistics = () => {
                 `${backend}/api/get-statistics`,
                 { username: username },
             );
-            // console.log(statisticsResponse.data.data);
             setStatistics(statisticsResponse.data.data);
             setGeneratedDatetime(new Date().toLocaleString());
             setCurrentUser(username);
@@ -157,53 +152,41 @@ const Statistics = () => {
     };
 
     return (
-        <div className="flex gap-4">
-            {isScreenLg && (
-                <div className="w-[250px]">
-                    <SquareAd />
-                </div>
-            )}
-            <div className="lg:w-[700px] mx-auto">
-                <Helmet>
-                    <title>Letterboxd Profile Statistics</title>
-                    <link
-                        rel="canonical"
-                        href="https://recommendations.victorverma.com/statistics"
-                    />
-                </Helmet>
+        <div className="w-full">
+            <Helmet>
+                <title>Reclet — Cinephile Dossier & Statistics</title>
+            </Helmet>
 
-                <PageTitle title="Letterboxd User Statistics" />
+            <PageTitle
+                kicker="03 · Cinephile Dossier"
+                title="Profile Statistics"
+                subtitle="Inspect your rating habits, cinema era affinities, genre biases, and how your taste stacks up against the Letterboxd community."
+            />
 
-                <div className="hidden md:block my-16">
-                    <CycleText
-                        texts={[
-                            "How does your profile compare to other Letterboxd users?",
-                            "What are your highest and lowest rated genres?",
-                            "What is the distribution of your Letterboxd ratings?",
-                        ]}
-                        cycleTime={4000}
-                    />
-                </div>
-
-                {!gettingStatistics && (
-                    <form
-                        className="w-fit mx-auto mt-16 flex flex-col space-y-4"
-                        onSubmit={handleSubmit(onSubmit, onError)}
-                        noValidate
-                    >
+            {/* Command Bar */}
+            <div className="bg-[#1C1917] border border-[#302B26] rounded-2xl p-5 sm:p-6">
+                <form
+                    className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3"
+                    onSubmit={handleSubmit(onSubmit, onError)}
+                    noValidate
+                >
+                    <div className="flex-1 flex flex-col gap-1.5">
                         <label
-                            className="text-center text-xl text-palette-darkbrown"
+                            className="text-[11px] font-mono-num uppercase tracking-[0.14em] text-[#ABA093]"
                             htmlFor="username"
                         >
-                            Enter Letterboxd Username
+                            Letterboxd Username
                         </label>
-                        <div className="form-control flex flex-col">
+                        <div className="relative flex items-center">
+                            <span className="absolute left-3.5 text-sm font-mono-num text-[#786E64] select-none">
+                                @
+                            </span>
                             <input
-                                disabled={true}
-                                className="w-64 sm:w-96 mx-auto p-1 text-center rounded-md bg-gray-200"
+                                className="w-full pl-8 pr-4 py-3 text-sm rounded-xl bg-[#25211E] border border-[#302B26] text-[#F3EDE4] placeholder-[#786E64] focus:outline-none focus:border-[#E05A47] transition-colors"
                                 type="text"
                                 id="username"
-                                placeholder="One username only"
+                                placeholder="e.g. martin_scorsese"
+                                disabled={gettingStatistics}
                                 {...register("username", {
                                     required: {
                                         value: true,
@@ -213,111 +196,169 @@ const Statistics = () => {
                                         notEmpty: (fieldValue) => {
                                             return (
                                                 fieldValue.trim() !== "" ||
-                                                "username cannot be empty"
+                                                "Username cannot be empty"
                                             );
                                         },
                                         notDefault: (fieldValue) => {
                                             return (
                                                 fieldValue !==
                                                     "Enter Letterboxd Username" ||
-                                                "must enter username"
+                                                "Must enter username"
                                             );
                                         },
                                     },
                                 })}
                             />
-                            <p className="mx-auto mt-2 text-red-500">
-                                {errors.username?.message}
-                            </p>
                         </div>
-                        {isDirty && isValid && !gettingStatistics && (
-                            <button className="block mx-auto p-2 rounded-md hover:shadow-md bg-gray-200 hover:bg-palette-lightbrown">
-                                Get Statistics
-                            </button>
-                        )}
-                    </form>
+                    </div>
+
+                    <button
+                        type="submit"
+                        disabled={gettingStatistics || !isDirty || !isValid}
+                        className="px-6 py-3 rounded-xl text-sm font-semibold bg-[#E05A47] text-[#141210] hover:bg-[#EE6C59] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
+                    >
+                        {gettingStatistics ? "Analyzing..." : "Open Dossier"}
+                    </button>
+                </form>
+
+                {errors.username?.message && (
+                    <p className="mt-2.5 text-xs text-[#E05A47]">
+                        {errors.username.message}
+                    </p>
                 )}
 
-                {gettingStatistics && (
-                    <div className="w-fit mx-auto">
-                        <p className="w-fit mx-auto mt-16 mb-4 md:my-4 sm:text-xl text-palette-darkbrown">
-                            Calculating statistics...
-                        </p>
-                        <LinearIndeterminate />
+                {!statistics && !gettingStatistics && (
+                    <div className="hidden md:block mt-5 pt-4 border-t border-[#2A2521]">
+                        <CycleText
+                            texts={[
+                                "How does your profile compare to other Letterboxd users?",
+                                "What are your highest and lowest rated genres?",
+                                "What is the distribution of your Letterboxd ratings?",
+                            ]}
+                            cycleTime={4000}
+                        />
                     </div>
                 )}
+            </div>
 
-                {!gettingStatistics && statistics && (
-                    <>
-                        {/* Statistics Export */}
+            {/* Loading State */}
+            {gettingStatistics && (
+                <div className="max-w-md mx-auto my-16 flex flex-col items-center gap-4">
+                    <p className="text-xs font-mono-num uppercase tracking-[0.14em] text-[#ABA093]">
+                        Compiling cinephile dossier...
+                    </p>
+                    <div className="w-full">
+                        <LinearIndeterminate />
+                    </div>
+                </div>
+            )}
+
+            {/* Dossier Content */}
+            {!gettingStatistics && statistics && (
+                <div className="mt-10 flex flex-col gap-10">
+                    {/* Profile Header Strip */}
+                    <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#2A2521]">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-[11px] font-mono-num uppercase tracking-[0.16em] text-[#786E64]">
+                                Active Profile
+                            </span>
+                            <div className="flex items-baseline gap-3">
+                                <h2 className="font-editorial text-2xl sm:text-3xl text-[#F3EDE4]">
+                                    @{currentUser}
+                                </h2>
+                                <span className="text-xs font-mono-num text-[#786E64]">
+                                    {generatedDatetime}
+                                </span>
+                            </div>
+                        </div>
+
                         <ExportStatistics
                             simpleStats={statistics.simple_stats}
                             percentiles={statistics.percentiles}
                             currentUser={currentUser}
                             generatedDatetime={generatedDatetime}
                         />
+                    </div>
 
-                        <div className="w-9/10 md:w-[640px] mx-auto mt-8">
-                            <StatsTable statistics={statistics.simple_stats} />
+                    {/* Hero Archetypes & Percentile Gauges */}
+                    <section>
+                        <PercentilesDisplay
+                            percentiles={statistics.percentiles}
+                        />
+                    </section>
+
+                    {/* Core Metrics Table */}
+                    <section className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-[11px] font-mono-num uppercase tracking-[0.16em] text-[#ABA093]">
+                                Rating Telemetry
+                            </h3>
                             <DefinitionsModal
                                 title={"Category Definitions"}
                                 definitions={categoryDefinitions}
                             />
                         </div>
+                        <StatsTable statistics={statistics.simple_stats} />
+                    </section>
 
-                        {/* Percentiles */}
-                        <PercentilesDisplay
-                            percentiles={statistics.percentiles}
-                        />
-
-                        <div className="w-9/10 md:w-[640px] mx-auto mt-12">
-                            <GenreStatsTable
-                                statistics={
-                                    statistics.simple_stats["genre_averages"]
-                                }
-                            />
-                            <DefinitionsModal
-                                title={"Genre Stats Definitions"}
-                                definitions={additionalStatsDefinitions}
-                            />
-                        </div>
-
-                        {/* Era Averages */}
-                        <div className="w-9/10 md:w-[640px] mx-auto mt-12">
-                            <ErasDisplay
-                                era_averages={
-                                    statistics.simple_stats.era_averages
-                                }
-                            />
+                    {/* Era Filmstrip */}
+                    <section className="flex flex-col gap-2">
+                        <div className="flex items-center justify-between">
+                            <h3 className="text-[11px] font-mono-num uppercase tracking-[0.16em] text-[#ABA093]">
+                                Cinema Eras
+                            </h3>
                             <DefinitionsModal
                                 title={"Era Definitions"}
                                 definitions={eraDefinitions}
                             />
                         </div>
+                        <ErasDisplay
+                            era_averages={statistics.simple_stats.era_averages}
+                        />
+                    </section>
 
-                        {/* User Rating Distribution */}
-                        <div className="w-9/10 md:w-[640px] mx-auto mt-12">
-                            <div className="mx-auto" id="distribution-chart">
-                                <h3 className="w-fit mx-auto text-md md:text-lg">
-                                    {`${currentUser}'s Rating Distribution`}
+                    {/* 2-Column Analytical Split: Genre Breakdown + Rating Distribution */}
+                    <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        <div className="lg:col-span-6 flex flex-col gap-2">
+                            <div className="flex items-center justify-between">
+                                <h3 className="text-[11px] font-mono-num uppercase tracking-[0.16em] text-[#ABA093]">
+                                    Genre Affinity
                                 </h3>
+                                <DefinitionsModal
+                                    title={"Genre Stats Definitions"}
+                                    definitions={additionalStatsDefinitions}
+                                />
+                            </div>
+                            <GenreStatsTable
+                                statistics={
+                                    statistics.simple_stats["genre_averages"]
+                                }
+                            />
+                        </div>
+
+                        <div className="lg:col-span-6 bg-[#1C1917] border border-[#302B26] rounded-2xl p-5 sm:p-6 flex flex-col gap-4">
+                            <div className="flex items-center justify-between gap-3">
+                                <div>
+                                    <span className="text-[11px] font-mono-num uppercase tracking-[0.16em] text-[#786E64]">
+                                        Distribution Curve
+                                    </span>
+                                    <h3 className="font-editorial text-xl text-[#F3EDE4]">
+                                        @{currentUser}&apos;s Ratings
+                                    </h3>
+                                </div>
+                                <ExportDistribution
+                                    distribution={statistics.distribution}
+                                    currentUser={currentUser}
+                                    generatedDatetime={generatedDatetime}
+                                />
+                            </div>
+                            <div id="distribution-chart" className="w-full">
                                 <DistributionChart
                                     data={statistics.distribution}
                                 />
                             </div>
                         </div>
-
-                        <ExportDistribution
-                            distribution={statistics.distribution}
-                            currentUser={currentUser}
-                            generatedDatetime={generatedDatetime}
-                        />
-                    </>
-                )}
-            </div>
-            {isScreenLg && (
-                <div className="w-[250px]">
-                    <SquareAd />
+                    </section>
                 </div>
             )}
         </div>

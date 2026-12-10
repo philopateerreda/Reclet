@@ -1,10 +1,12 @@
 import {
     Bar,
+    CartesianGrid,
     ComposedChart,
     Label,
     Legend,
     Line,
     ResponsiveContainer,
+    Tooltip,
     XAxis,
     YAxis,
 } from "recharts";
@@ -23,7 +25,7 @@ const createHistogramData = (data: DistributionResponse, numBins: number) => {
 
     const bins = Array.from({ length: numBins }, (_, i) => ({
         id: `bin-${i}`,
-        bin: `${(minVal + i * binSize).toFixed(1)} - ${(
+        bin: `${(minVal + i * binSize).toFixed(1)}–${(
             minVal +
             (i + 1) * binSize
         ).toFixed(1)}`,
@@ -69,55 +71,82 @@ const DistributionChart = ({ data }: DistributionChartProps) => {
     }, [data]);
 
     return (
-        <ResponsiveContainer width="100%" aspect={1.5}>
+        <ResponsiveContainer width="100%" aspect={1.45}>
             <ComposedChart
                 data={chartData}
                 barGap={-10}
                 margin={{
-                    top: 20,
-                    right: 50,
-                    left: 50,
-                    bottom: isScreenSm ? 100 : 75,
+                    top: 12,
+                    right: 20,
+                    left: 16,
+                    bottom: isScreenSm ? 72 : 60,
                 }}
             >
+                <CartesianGrid
+                    stroke="#2C2722"
+                    strokeDasharray="3 3"
+                    vertical={false}
+                />
                 <XAxis
                     dataKey="bin"
-                    angle={-90}
+                    angle={-55}
                     textAnchor="end"
                     interval={0}
-                    tick={{ fontSize: isScreenSm ? 16 : 12 }}
+                    stroke="#3A332D"
+                    tick={{ fontSize: isScreenSm ? 11 : 9, fill: "#ABA093" }}
                 >
                     <Label
                         value="Rating Range"
-                        offset={isScreenSm ? -75 : -50}
+                        offset={isScreenSm ? -52 : -44}
                         position="insideBottom"
+                        fill="#786E64"
+                        fontSize={11}
                     />
                 </XAxis>
-                <YAxis tick={{ fontSize: isScreenSm ? 16 : 12 }}>
+                <YAxis
+                    stroke="#3A332D"
+                    tick={{ fontSize: isScreenSm ? 11 : 10, fill: "#ABA093" }}
+                >
                     <Label
                         value="Density"
-                        offset={isScreenSm ? 10 : 0}
-                        position="left"
+                        offset={4}
+                        position="insideLeft"
                         angle={-90}
+                        fill="#786E64"
+                        fontSize={11}
                     />
                 </YAxis>
+                <Tooltip
+                    contentStyle={{
+                        backgroundColor: "#1C1917",
+                        border: "1px solid #3D3630",
+                        borderRadius: "10px",
+                        color: "#F3EDE4",
+                        fontSize: "12px",
+                    }}
+                    itemStyle={{ color: "#F3EDE4" }}
+                    labelStyle={{ color: "#ABA093", marginBottom: "4px" }}
+                />
                 <Legend
                     verticalAlign="top"
                     layout="horizontal"
                     align="center"
+                    wrapperStyle={{ fontSize: "12px", paddingBottom: "10px" }}
                 />
                 <Bar
                     dataKey="user_rating_count"
-                    fill="#b08968"
-                    name="User Ratings"
+                    fill="#E05A47"
+                    fillOpacity={0.85}
+                    radius={[4, 4, 0, 0]}
+                    name="Your Ratings"
                 />
                 <Line
                     type="monotone"
                     dataKey="letterboxd_rating_count"
-                    stroke="#000000"
-                    strokeWidth={2}
+                    stroke="#E6B35A"
+                    strokeWidth={2.2}
                     dot={false}
-                    name="Letterboxd Ratings"
+                    name="Letterboxd Avg"
                 />
             </ComposedChart>
         </ResponsiveContainer>
